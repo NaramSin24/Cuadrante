@@ -68,7 +68,7 @@ label{display:block;font-size:12px;font-weight:600;color:var(--mut);margin:12px 
 #hero .pill span{display:flex;align-items:center;gap:6px;font-size:12px;color:#c7d2e4}
 #hero .pill span i{width:10px;height:10px;border-radius:3px;display:inline-block}
 #hero .pill b{display:block;font-size:19px;white-space:nowrap;font-variant-numeric:tabular-nums;margin-top:2px}
-#hero .pill small{font-size:11.5px;color:#aab6ca;white-space:nowrap}
+#hero .pill small{font-size:11px;color:#aab6ca;display:block;line-height:1.3}
 #hero .jui{margin-top:10px;padding:8px 10px;border-radius:10px;background:#f973162b;border:1px solid #f9731666;font-size:14px;cursor:pointer}
 
 /* Calendario mensual */
@@ -182,6 +182,12 @@ nav button.on{color:#93c5fd}
 #imgModal img{max-width:100vw;max-height:80vh;object-fit:contain}
 #imgModal .bar{position:fixed;left:0;right:0;bottom:0;display:flex;gap:8px;padding:12px 16px calc(12px + var(--sab))}
 .bolsa{font-size:30px;font-weight:800;font-variant-numeric:tabular-nums;margin:4px 0}
+#pdfModal{z-index:25;background:#0b0f17;align-items:stretch}
+.pdfwrap{display:flex;flex-direction:column;width:100%;height:100%}
+.pdfbar{display:flex;gap:6px;align-items:center;padding:calc(8px + var(--sat)) 10px 8px;background:var(--card);border-bottom:1px solid var(--line)}
+.pdfbar .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;color:var(--mut)}
+#pdfPages{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:10px 10px calc(10px + var(--sab))}
+#pdfPages canvas{display:block;margin:0 auto 10px;background:#fff;box-shadow:0 2px 8px #0008;border-radius:2px}
 #toast{position:fixed;left:50%;bottom:calc(86px + var(--sab));transform:translateX(-50%);background:#065f46;color:#fff;
   padding:10px 16px;border-radius:10px;font-size:14px;z-index:30;display:none;max-width:90vw;text-align:center}
 #toast.err{background:#7f1d1d}
@@ -312,6 +318,10 @@ nav button.on{color:#93c5fd}
         <div><label for="cTrab">Noches trabajadas</label><input type="number" id="cTrab" min="1" max="30" inputmode="numeric"></div>
         <div><label for="cLib">Días libres</label><input type="number" id="cLib" min="1" max="30" inputmode="numeric"></div>
       </div>
+      <div class="row">
+        <div><label for="cCadLd">LD pendientes valen hasta (dd/mm)</label><input id="cCadLd" placeholder="15/01" inputmode="numeric"></div>
+        <div><label for="cCadLar">LAR pendientes valen hasta (dd/mm)</label><input id="cCadLar" placeholder="15/02" inputmode="numeric"></div>
+      </div>
       <label for="cFh">Horas que resta cada FH de la bolsa</label>
       <input type="number" id="cFh" min="0" step="0.25" inputmode="decimal">
     </div>
@@ -392,6 +402,11 @@ nav button.on{color:#93c5fd}
 </div>
 <input type="file" id="pdfFile" accept="application/pdf,.pdf" multiple style="display:none">
 <input type="file" id="fotoFile" accept="image/*" multiple style="display:none">
+<div class="modal" id="pdfModal"><div class="pdfwrap">
+  <div class="pdfbar"><button type="button" class="sm" id="pdfClose">Cerrar</button><span class="nm" id="pdfName"></span>
+    <button type="button" class="sm" id="pdfMenos" aria-label="Alejar">−</button><button type="button" class="sm" id="pdfMas" aria-label="Acercar">+</button>
+    <button type="button" class="sm" id="pdfEnviar">Enviar</button></div>
+  <div id="pdfPages"></div></div></div>
 <div class="modal" id="cadModal">
   <div class="sheet">
     <div class="row"><h2>Programar cambio de cadencia</h2><button class="fit sm" id="cuClose">Cancelar</button></div>
@@ -527,16 +542,38 @@ function prolMin(s){const o=S.dias[s];if(!o)return 0;return o.pf?prolCalc(o.pf):
 const hmin=m=>{if(m<0)return '−'+hmin(-m);m=Math.round(m);const h=Math.floor(m/60),r=m%60;return (h?h+' h':'')+(h&&r?' ':'')+(r||!h?r+' min':'')};
 const fhMin=()=>+S.cfg.fhMin||510;
 /* ---------- Cupos anuales: LD y LAR (días disponibles por año) ---------- */
-const CUPOS={ld:{lab:'LD',def:8,c:'ld'},lar:{lab:'LAR',def:null,c:'lar'}};
+/* Las de cada año pueden gastarse hasta una fecha del año siguiente (cad, MM-DD).
+   Las LAR que quedan por una baja no caducan. Siempre se gasta primero lo que antes caduca. */
+const CUPOS={ld:{lab:'LD',def:8,c:'ld'},lar:{lab:'LAR',def:null,c:'lar',baja:1}};
+const cadDe=t=>(S.cfg.cad&&S.cfg.cad[t])||(t==='ld'?'01-15':'02-15');
+const fCad=(t,y)=>(+y+1)+'-'+cadDe(t);
 const cupoFijado=(t,y)=>{const v=S.cfg.cupo[t][String(y)];return v!=null&&v!==''};
 const cupoIni=(t,y)=>cupoFijado(t,y)?+S.cfg.cupo[t][String(y)]:CUPOS[t].def;
-let USADOS={ld:{},lar:{}};
-function calcLD(){
-  USADOS={ld:{},lar:{}};
-  for(const [k,o] of Object.entries(S.dias))if(o.t in USADOS){const y=k.slice(0,4);USADOS[o.t][y]=(USADOS[o.t][y]||0)+1}
+const bajaIni=(t,y)=>{const v=((S.cfg.bajaPend||{})[t]||{})[String(y)];return v==null||v===''?0:+v};
+// Reparte los días marcados entre las bolsas de cada año. extra: {fecha:true|false} para simular altas o bajas.
+function asignar(t,extra){
+  const set=new Set(Object.keys(S.dias).filter(k=>S.dias[k].t===t));
+  for(const [k,v] of Object.entries(extra||{}))v?set.add(k):set.delete(k);
+  const dias=[...set].sort(),cy=+todayISO().slice(0,4);
+  const ys=dias.map(d=>+d.slice(0,4));const y0=Math.min(cy-1,...ys),y1=Math.max(cy+1,...ys);
+  const bk=[];
+  for(let y=y0;y<=y1;y++){const ini=cupoIni(t,y);if(ini==null)continue;
+    const b=Math.min(ini,CUPOS[t].baja?bajaIni(t,y):0);
+    bk.push({y,kind:'n',ini:ini-b,rem:ini-b,start:y+'-01-01',end:fCad(t,y)});
+    if(b>0)bk.push({y,kind:'b',ini:b,rem:b,start:y+'-01-01',end:null});}
+  const byDay={};
+  for(const d of dias){
+    const c=bk.filter(x=>x.rem>0&&x.start<=d&&(!x.end||d<=x.end)).sort((a,b)=>(a.end||'9999').localeCompare(b.end||'9999')||a.y-b.y)[0];
+    if(c){c.rem--;byDay[d]=c}else byDay[d]=null;
+  }
+  return{bk,byDay};
 }
-const usados=(t,y)=>USADOS[t][String(y)]||0;
-const quedan=(t,y)=>{const i=cupoIni(t,y);return i==null?null:i-usados(t,y)};
+let ASIG={ld:{bk:[],byDay:{}},lar:{bk:[],byDay:{}}};
+function calcLD(){ASIG={ld:asignar('ld'),lar:asignar('lar')}}
+const bkDe=(t,y,kind)=>ASIG[t].bk.find(b=>b.y===+y&&b.kind===kind);
+// Lo que se puede gastar en una fecha (sin contar lo caducado)
+const disponibleEn=(t,d,A)=>(A||ASIG[t]).bk.filter(b=>b.start<=d&&(!b.end||d<=b.end)).reduce((n,b)=>n+b.rem,0);
+const dm=iso=>(+iso.slice(8))+'/'+(+iso.slice(5,7));
 function bolsaTotal(){
   const b=S.cfg.bolsa||{min:0,fecha:''};let suma=0,nfh=0;
   for(const [s,o] of Object.entries(S.dias))if(!b.fecha||s>=b.fecha){suma+=prolMin(s);if(o.t==='fh')nfh++}
@@ -580,7 +617,14 @@ function renderHero(){
   const bt=bolsaTotal();
   const y=hoy.slice(0,4),nfh=Math.max(0,Math.floor(bt.total/fhMin()));
   const tm=Math.round(Math.abs(bt.total)),hc=(bt.total<0?'−':'')+Math.floor(tm/60)+'h'+(tm%60?' '+p2(tm%60)+'m':'');
-  const pc=t=>{const q=quedan(t,y),i=cupoIni(t,y);return `<div class="pill"><span><i style="background:var(--${CUPOS[t].c})"></i>${CUPOS[t].lab} ${y}</span><b>${q==null?'—':q}</b><small>${i==null?'toca para fijar':'de '+i}</small></div>`};
+  const pc=t=>{
+    const i=cupoIni(t,y),tot=disponibleEn(t,hoy),prevN=bkDe(t,+y-1,'n'),parts=[];
+    const cur=((bkDe(t,y,'n')||{}).rem||0)+((bkDe(t,y,'b')||{}).rem||0);
+    if(i!=null)parts.push((parts.length||cur!==i?cur+' ':'')+'de '+i+(hoy.slice(5,7)==='12'&&(bkDe(t,y,'n')||{}).rem>0?' · hasta '+dm(fCad(t,y)):''));
+    if(prevN&&prevN.rem>0&&hoy<=prevN.end)parts.push('+'+prevN.rem+' de '+(+y-1)+' hasta '+dm(prevN.end));
+    const pb=ASIG[t].bk.filter(b=>b.kind==='b'&&b.y<+y).reduce((n,b)=>n+b.rem,0);if(pb)parts.push('+'+pb+' por baja');
+    const nada=i==null&&!tot;
+    return `<div class="pill"><span><i style="background:var(--${CUPOS[t].c})"></i>${CUPOS[t].lab} ${y}</span><b>${nada?'—':tot}</b><small>${nada?'toca para fijar':parts.join('<br>')}</small></div>`};
   const bHtml=`<div class="pills" id="heroPills">
     <div class="pill"><span><i style="background:var(--fh)"></i>Bolsa</span><b>${esc(hc)}</b><small>${nfh} FH</small></div>${pc('ld')}${pc('lar')}</div>`;
   h.className=cls;h.innerHTML=`<div class="kick">${esc(kick)}</div><div class="big">${esc(big)}</div><div class="sub">${esc(sub)}</div>${bHtml}${jHtml}`;
@@ -690,21 +734,45 @@ function renderBolsa(){
     return `<div class="ev" data-d="${s}"><span class="d">${fCorto(s)}</span><span>${l.join('<br>')}</span></div>`}).join(''):'';
 }
 function renderLD(){
-  const y=String(rY);
+  const y=String(rY),hoy=todayISO(),cy=+hoy.slice(0,4),RED=t=>`<span style="color:var(--bad)">${t}</span>`;
   $('cupos').innerHTML=Object.keys(CUPOS).map(t=>{
-    const C=CUPOS[t],i=cupoIni(t,y),q=quedan(t,y),u=usados(t,y);
-    const fechas=Object.keys(S.dias).filter(k=>S.dias[k].t===t&&k.slice(0,4)===y).sort();
+    const C=CUPOS[t],A=ASIG[t],i=cupoIni(t,y),N=bkDe(t,y,'n'),B=bkDe(t,y,'b');
+    const cad=N&&N.end&&hoy>N.end,nRem=N?N.rem:0,bRem=B?B.rem:0,q=(cad?0:nRem)+bRem,usad=i==null?0:i-nRem-bRem;
+    const lin=[];
+    if(i==null)lin.push('Escribe abajo cuántos días de '+C.lab+' tienes en '+y+'.');
+    else{
+      lin.push(i+' a principio de '+y+(cupoFijado(t,y)?'':' (valor por defecto)')+' − '+usad+' gastado'+(usad===1?'':'s'));
+      if(nRem>0)lin.push(cad?RED(nRem+' sin gastar caducaron el '+fNum(N.end)+'/'+N.end.slice(0,4)):'Se pueden gastar hasta el '+fNum(N.end)+'/'+N.end.slice(0,4));
+      if(B)lin.push(bRem+' de '+B.ini+' pendientes por baja (no caducan)');
+    }
+    const pN=bkDe(t,+y-1,'n');if(pN&&pN.rem>0&&hoy<=pN.end)lin.push('<b>+'+pN.rem+'</b> pendientes de '+(+y-1)+', hasta el '+fNum(pN.end));
+    const pB=A.bk.filter(b=>b.kind==='b'&&b.y<+y).reduce((n,b)=>n+b.rem,0);if(pB)lin.push('<b>+'+pB+'</b> pendientes por baja de años anteriores');
+    // Pregunta de LAR por baja
+    let bajaHtml='';
+    if(C.baja&&+y<=cy&&i!=null){
+      const diasBaja=Object.keys(S.dias).filter(k=>k.slice(0,4)===y&&S.dias[k].t==='baja').length;
+      const sobran=nRem+bRem,fij=((S.cfg.bajaPend||{})[t]||{})[y]!=null;
+      bajaHtml=`<div class="calc" style="margin-top:10px">${diasBaja&&sobran&&!fij?`En ${y} tuviste ${diasBaja} día${diasBaja>1?'s':''} de baja y te quedan ${sobran} ${C.lab}. ¿Cuántas te quedaron <b>por la baja</b>? Esas no caducan.`:`${C.lab} de ${y} pendientes por una baja (no caducan):`}
+        <div class="row" style="margin-top:8px"><input type="number" class="bajaInp" min="0" max="99" inputmode="numeric" value="${bajaIni(t,y)||(diasBaja&&!fij?sobran:'')}"><button class="fit bajaSave">Guardar</button></div></div>`;
+    }
+    const fechas=Object.keys(A.byDay).filter(k=>A.byDay[k]?A.byDay[k].y===+y:k.slice(0,4)===y).sort();
     return `<div class="card" data-t="${t}">
       <h2><span style="color:var(--${C.c})">■</span> ${C.lab} ${y}</h2>
-      <div class="bolsa">${q==null?'Sin fijar':'Te quedan '+q}${q!=null&&q<0?' <span style="font-size:14px;color:var(--bad)">(te has pasado)</span>':''}</div>
-      <div class="mut small">${i==null?'Escribe abajo cuántos días de '+C.lab+' tienes en '+y+'.':i+' a principio de '+y+(cupoFijado(t,y)?'':' (valor por defecto)')+' − '+u+' usado'+(u===1?'':'s')}</div>
+      <div class="bolsa">${i==null&&!pN&&!pB?'Sin fijar':'Te quedan '+q}</div>
+      <div class="mut small" style="line-height:1.6">${lin.join('<br>')}</div>
       <label>${C.lab} a principio de año</label>
       <div class="row"><input type="number" class="cupoInp" min="0" max="99" inputmode="numeric" value="${i==null?'':i}"><button class="pri fit cupoSave">Guardar</button></div>
-      ${fechas.length?`<div class="chips" style="margin-top:10px">${fechas.map(k=>`<button type="button" class="chip cupoDia" data-d="${k}">${fCorto(k)}</button>`).join('')}</div>`:`<div class="mut small" style="margin-top:10px">Ningún día de ${C.lab} marcado en ${y}.</div>`}
+      ${bajaHtml}
+      ${fechas.length?`<div class="chips" style="margin-top:10px">${fechas.map(k=>`<button type="button" class="chip cupoDia" data-d="${k}" ${A.byDay[k]?'':'style="border-color:var(--bad);color:#fecaca"'}>${fCorto(k)}${k.slice(0,4)!==y?' '+k.slice(0,4):''}${A.byDay[k]?(A.byDay[k].kind==='b'?' · baja':''):' · sin días'}</button>`).join('')}</div>`:`<div class="mut small" style="margin-top:10px">Ningún día de ${C.lab} gastado de ${y}.</div>`}
     </div>`}).join('');
 }
 $('cupos').onclick=e=>{
   const d=e.target.closest('.cupoDia');if(d){openDay(d.dataset.d);return}
+  if(e.target.classList.contains('bajaSave')){
+    const c=e.target.closest('.card'),t=c.dataset.t,v=parseInt(c.querySelector('.bajaInp').value)||0,i=cupoIni(t,rY)||0;
+    if(v<0||v>i){toast('Pon un número entre 0 y '+i,1);return}
+    S.cfg.bajaPend=S.cfg.bajaPend||{};S.cfg.bajaPend[t]=S.cfg.bajaPend[t]||{};S.cfg.bajaPend[t][String(rY)]=v;
+    save();renderAll();toast('Guardado: '+v+' '+CUPOS[t].lab+' por baja');return}
   if(!e.target.classList.contains('cupoSave'))return;
   const c=e.target.closest('.card'),t=c.dataset.t,v=parseInt(c.querySelector('.cupoInp').value);
   if(isNaN(v)||v<0){toast('Pon un número válido',1);return}
@@ -812,8 +880,9 @@ function syncDay(){
   $('dHastaBox').style.display=dTipo?'block':'none';
   $('dFhInfo').style.display=dTipo==='fh'?'block':'none';
   $('dLdInfo').style.display=dTipo in CUPOS?'block':'none';
-  if(dTipo in CUPOS){const y=dSel.slice(0,4),C=CUPOS[dTipo],i=cupoIni(dTipo,y),ya=Object.keys(S.dias).filter(k=>k!==dSel&&k.slice(0,4)===y&&S.dias[k].t===dTipo).length;
-    $('dLdInfo').innerHTML=i==null?`Aún no has puesto tus días de ${C.lab} de ${y} (en Resumen).`:(i-ya-1>=0?`Te quedarán <b>${i-ya-1}</b> ${C.lab} de ${i} en ${y}.`:`<span style="color:var(--bad)">Ya no te quedan ${C.lab} en ${y} (tienes ${i}).</span>`)
+  if(dTipo in CUPOS){const C=CUPOS[dTipo],A=asignar(dTipo,{[dSel]:true}),b=A.byDay[dSel];
+    $('dLdInfo').innerHTML=(b?`Se descuenta de las ${C.lab} de <b>${b.y}</b>${b.kind==='b'?' (pendientes por baja)':b.y<+dSel.slice(0,4)?' (pendientes, hasta el '+fNum(b.end)+')':''}. Te quedarán <b>${disponibleEn(dTipo,dSel,A)}</b> disponibles.`
+      :`<span style="color:var(--bad)">No te quedan ${C.lab} para este día.</span>${cupoIni(dTipo,dSel.slice(0,4))==null?' Pon tus días de '+C.lab+' en Resumen.':''}`)
       +' Si aplicas un rango, solo se marcan las noches de trabajo.'}
   if(dTipo==='fh')$('dFhInfo').textContent='Resta '+hmin(fhMin())+' de la bolsa de horas'+(base(dSel)!=='trab0'?'. Ojo: según el cuadrante este día libras.':'.')+' Si aplicas un rango, solo se marcan las noches de trabajo.';
 }
@@ -854,11 +923,36 @@ $('dJuicios').onclick=async e=>{
     const v=await docsDB.get(d.id);if(!v){toast('No se encuentra el PDF en este móvil',1);return}
     const blob=new Blob([v.data],{type:'application/pdf'});
     if(e.target.classList.contains('dShare')){compartirArchivo(blob,d.name,'application/pdf');return}
-    const url=URL.createObjectURL(blob),w=window.open(url,'_blank');
-    if(!w)compartirArchivo(blob,d.name,'application/pdf');
-    setTimeout(()=>URL.revokeObjectURL(url),60000);
+    verPdf({name:d.name,data:v.data});
   }catch(err){toast('No se pudo abrir el PDF',1)}
 };
+/* ---------- Visor de PDF propio (PDF.js), para no depender de otras apps ---------- */
+let pdfLib=null,pdfDoc=null,pdfZoom=1,pdfActual=null;
+async function cargarPdfJs(){if(!pdfLib){pdfLib=await import('./pdfjs/pdf.min.js');pdfLib.GlobalWorkerOptions.workerSrc='./pdfjs/pdf.worker.min.js'}return pdfLib}
+async function verPdf(v){
+  pdfActual=v;pdfZoom=1;$('pdfName').textContent=v.name;
+  $('pdfPages').innerHTML='<div class="mut" style="text-align:center;padding:30px">Abriendo…</div>';$('pdfModal').classList.add('on');
+  try{const L=await cargarPdfJs();if(pdfDoc){pdfDoc.destroy();pdfDoc=null}
+    pdfDoc=await L.getDocument({data:new Uint8Array(v.data.slice(0))}).promise;await pintarPdf()}
+  catch(e){console.warn(e);$('pdfPages').innerHTML='<div class="mut" style="text-align:center;padding:30px">No se ha podido abrir este PDF aquí. Pulsa "Enviar" para abrirlo o guardarlo con otra app.</div>'}
+}
+let pdfTurno=0;
+async function pintarPdf(){
+  if(!pdfDoc)return;const box=$('pdfPages'),turno=++pdfTurno,W=Math.max(200,box.clientWidth-20),dpr=Math.min(2,window.devicePixelRatio||1),y0=box.scrollTop/(box.scrollHeight||1);
+  box.innerHTML='';
+  for(let i=1;i<=pdfDoc.numPages;i++){
+    if(turno!==pdfTurno)return;
+    const pg=await pdfDoc.getPage(i),sc=W/pg.getViewport({scale:1}).width*pdfZoom,vp=pg.getViewport({scale:sc*dpr});
+    const cv=document.createElement('canvas');cv.width=Math.floor(vp.width);cv.height=Math.floor(vp.height);
+    cv.style.width=Math.floor(vp.width/dpr)+'px';cv.style.height=Math.floor(vp.height/dpr)+'px';box.appendChild(cv);
+    await pg.render({canvasContext:cv.getContext('2d'),viewport:vp}).promise;
+    if(i===1&&y0)box.scrollTop=y0*box.scrollHeight;
+  }
+}
+$('pdfClose').onclick=()=>{$('pdfModal').classList.remove('on');pdfTurno++;if(pdfDoc){pdfDoc.destroy();pdfDoc=null};$('pdfPages').innerHTML=''};
+$('pdfMas').onclick=()=>{if(pdfZoom<3){pdfZoom=Math.min(3,pdfZoom+0.5);pintarPdf()}};
+$('pdfMenos').onclick=()=>{if(pdfZoom>1){pdfZoom=Math.max(1,pdfZoom-0.5);pintarPdf()}};
+$('pdfEnviar').onclick=()=>{if(pdfActual)compartirArchivo(new Blob([pdfActual.data],{type:'application/pdf'}),pdfActual.name,'application/pdf')};
 $('pdfFile').onchange=async e=>{
   const files=[...e.target.files];e.target.value='';if(pdfDestino==null||!files.length)return;
   const j=dJ[pdfDestino];j.docs=j.docs||[];let ok=0;
@@ -934,10 +1028,10 @@ function setDia(s,obj){
 }
 function guardarDia(){
   const pf=$('dFinReal').value,n=$('dNota').value.trim();
-  if(dTipo in CUPOS){const y=dSel.slice(0,4),h=$('dHasta').value,C=CUPOS[dTipo],i=cupoIni(dTipo,y);let nuevas=1;
-    if(h&&h>dSel)for(let x=add(dSel,1);x<=h;x=add(x,1))if(x.slice(0,4)===y&&base(x)==='trab0'&&!(S.dias[x]&&S.dias[x].t===dTipo))nuevas++;
-    const ya=Object.keys(S.dias).filter(k=>k!==dSel&&k.slice(0,4)===y&&S.dias[k].t===dTipo).length;
-    if(i!=null&&ya+nuevas>i&&!confirm('Con esto marcarías '+(ya+nuevas)+' días de '+C.lab+' en '+y+' y tienes '+i+'. ¿Guardar igualmente?'))return false}
+  if(dTipo in CUPOS){const h=$('dHasta').value,C=CUPOS[dTipo],ex={[dSel]:true};
+    if(h&&h>dSel)for(let x=add(dSel,1);x<=h;x=add(x,1))if(base(x)==='trab0')ex[x]=true;
+    const A=asignar(dTipo,ex),faltan=Object.keys(ex).filter(k=>!A.byDay[k]).length;
+    if(faltan&&!confirm('No te quedan '+C.lab+' para '+faltan+' de esos días. ¿Guardar igualmente?'))return false}
   if(pf&&!prolCalc(pf)&&!confirm('Esa hora no supera tu salida oficial ('+S.cfg.fin+'), así que no suma prolongación. ¿Guardar igualmente?'))return false;
   setDia(dSel,{t:dTipo,pf,pm:pf?0:dPm,n,j:dJ,fo:dFo});
   const h=$('dHasta').value;let extraDias=0;
@@ -960,6 +1054,7 @@ async function renderEspacio(){
 }
 function renderAju(){
   $('cIni').value=S.cfg.ini;$('cFin').value=S.cfg.fin;$('cTrab').value=S.cfg.trab;$('cLib').value=S.cfg.lib;$('cFh').value=fhMin()/60;
+  const c2=x=>x.split('-').reverse().join('/');$('cCadLd').value=c2(cadDe('ld'));$('cCadLar').value=c2(cadDe('lar'));
   const t0=S.cfg.tramos.find(t=>!t.desde);$('cAncla').value=t0?t0.ancla:'';
   const cambios=S.cfg.tramos.map((t,i)=>[t,i]).filter(([t])=>t.desde).sort((a,b)=>a[0].desde.localeCompare(b[0].desde));
   $('tramos').innerHTML=cambios.length?'<div class="mut small">Cambios programados</div>'+cambios.map(([t,i])=>{
@@ -1004,6 +1099,8 @@ $('saveCfg').onclick=()=>{
   {const t0=S.cfg.tramos.find(t=>!t.desde);if(t0)t0.ancla=$('cAncla').value;else S.cfg.tramos.unshift({desde:'',ancla:$('cAncla').value})}
   S.cfg.ini=$('cIni').value||'21:45';S.cfg.fin=$('cFin').value||'06:15';
   {const f=parseFloat(String($('cFh').value).replace(',','.'));S.cfg.fhMin=isNaN(f)?510:Math.round(f*60)}
+  {const rd=(v,def)=>{const m=String(v).match(/^(\d{1,2})\/(\d{1,2})$/);return m&&+m[2]>=1&&+m[2]<=12&&+m[1]>=1&&+m[1]<=31?p2(m[2])+'-'+p2(m[1]):def};
+   S.cfg.cad={ld:rd($('cCadLd').value,'01-15'),lar:rd($('cCadLar').value,'02-15')}}
   S.cfg.trab=Math.max(1,parseInt($('cTrab').value)||7);S.cfg.lib=Math.max(1,parseInt($('cLib').value)||7);
   S.cfg.festivos=$('cFest').value.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const m=l.match(/^(\d{4}-\d{2}-\d{2})\s*(.*)$/);return m?[m[1],m[2]||'Festivo']:null}).filter(Boolean).sort((a,b)=>a[0].localeCompare(b[0]));
   rebuildFest();save();renderAll();toast('Ajustes guardados');
