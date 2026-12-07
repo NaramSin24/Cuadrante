@@ -63,24 +63,24 @@ label{display:block;font-size:12px;font-weight:600;color:var(--mut);margin:12px 
 #hero .big{font-size:21px;font-weight:800;margin:2px 0 4px}
 #hero .sub{color:#c7d2e4;font-size:14px}
 #hero .kick{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#93c5fd}
-#hero .pills{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px;cursor:pointer}
-#hero .pill{background:#0000002e;border:1px solid #ffffff1f;border-radius:12px;padding:8px 10px}
+#hero .pills{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:6px;margin-top:12px;cursor:pointer}
+#hero .pill{background:#0000002e;border:1px solid #ffffff1f;border-radius:12px;padding:7px 9px;min-width:0}
 #hero .pill span{display:flex;align-items:center;gap:6px;font-size:12px;color:#c7d2e4}
 #hero .pill span i{width:10px;height:10px;border-radius:3px;display:inline-block}
-#hero .pill b{display:block;font-size:20px;font-variant-numeric:tabular-nums;margin-top:2px}
-#hero .pill small{font-size:12px;color:#aab6ca}
+#hero .pill b{display:block;font-size:19px;white-space:nowrap;font-variant-numeric:tabular-nums;margin-top:2px}
+#hero .pill small{font-size:11.5px;color:#aab6ca;white-space:nowrap}
 #hero .jui{margin-top:10px;padding:8px 10px;border-radius:10px;background:#f973162b;border:1px solid #f9731666;font-size:14px;cursor:pointer}
 
 /* Calendario mensual */
 .calhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
 .calhead h2{text-transform:capitalize;flex:1;text-align:center}
-.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
 .dow{text-align:center;font-size:11px;font-weight:700;color:var(--mut);padding-bottom:2px}
-.day{position:relative;aspect-ratio:1/1.3;border-radius:10px;border:1px solid var(--line);background:var(--card2);
-  display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:5px;cursor:pointer;user-select:none;overflow:hidden}
-.day .n{font-size:16px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.2}
-.day .lab{font-size:9.5px;font-weight:800;opacity:.95;margin-top:1px;letter-spacing:.02em;white-space:nowrap;line-height:1.15}
-.day .lab2{font-size:9px;font-weight:800;white-space:nowrap;line-height:1.15;margin-top:1px;padding:0 4px;border-radius:4px;background:#0006;color:#fff}
+.day{position:relative;aspect-ratio:1/1.12;border-radius:9px;border:1px solid var(--line);background:var(--card2);
+  display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:4px;cursor:pointer;user-select:none;overflow:hidden}
+.day .n{font-size:15px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.2}
+.day .lab{font-size:9px;font-weight:800;opacity:.95;margin-top:1px;letter-spacing:.02em;white-space:nowrap;line-height:1.15}
+.day .lab2{font-size:9px;font-weight:800;white-space:nowrap;line-height:1.15;margin-top:0;padding:0 4px;border-radius:4px;background:#0006;color:#fff}
 .day.out{opacity:.28}
 .day.c-w{background:var(--w);border-color:#60a5fa;color:#fff}
 .day.c-f{background:var(--card2)}
@@ -93,7 +93,7 @@ label{display:block;font-size:12px;font-weight:600;color:var(--mut);margin:12px 
 .day.c-fh{background:var(--fh);border-color:#fef08a;color:#1c1400}
 .day.c-j{background:var(--j);border-color:#fdba74;color:#1c0a00}
 .day.c-wj{background:var(--w);border:2px solid var(--j);color:#fff}
-.day .band{position:absolute;left:0;right:0;bottom:0;height:34%;background:var(--j);color:#1c0a00;font-size:9.5px;font-weight:800;letter-spacing:.02em;display:flex;align-items:center;justify-content:center}
+.day .band{position:absolute;left:0;right:0;bottom:0;height:30%;background:var(--j);color:#1c0a00;font-size:9.5px;font-weight:800;letter-spacing:.02em;display:flex;align-items:center;justify-content:center}
 .md.c-wj{background:linear-gradient(180deg,var(--w) 50%,var(--j) 50%);color:#fff}
 .day.today{outline:3px solid #fff;outline-offset:1px}
 .day .badges{position:absolute;top:5px;left:5px;display:flex;flex-direction:column;gap:3px;line-height:1}
@@ -272,14 +272,7 @@ nav button.on{color:#93c5fd}
       <div class="row"><input type="date" id="bF"><button class="pri fit" id="bSave">Guardar saldo</button></div>
       <div id="bolsaUlt" style="margin-top:10px"></div>
     </div>
-    <div class="card">
-      <h2><span style="color:var(--ld)">■</span> LD <span id="ldAno"></span></h2>
-      <div class="bolsa" id="ldQuedan"></div>
-      <div class="mut small" id="ldDet"></div>
-      <label for="ldIniInp">LD a principio de año</label>
-      <div class="row"><input type="number" id="ldIniInp" min="0" max="60" inputmode="numeric"><button class="pri fit" id="ldSave">Guardar</button></div>
-      <div id="ldLista" style="margin-top:10px"></div>
-    </div>
+    <div id="cupos"></div>
     <div class="card">
       <h2>Próximos juicios</h2>
       <div id="proxJuicios" style="margin-top:6px"></div>
@@ -425,7 +418,7 @@ const DEFAULT_CFG={
   ini:'21:45', fin:'06:15', trab:7, lib:7,
   bolsa:{min:0, fecha:''},   // saldo de la bolsa de horas introducido a mano y su fecha
   fhMin:510,                 // minutos que descuenta cada FH (8 h 30 min)
-  ld:{},                     // LD disponibles a principio de cada año, p. ej. {"2027":8}
+  cupo:{ld:{},lar:{}},       // LD y LAR disponibles a principio de cada año, p. ej. {ld:{"2027":8},lar:{"2027":22}}
   // desde: fecha a partir de la que manda la cadencia; ancla: una noche que es la 1ª de un bloque de trabajo
   tramos:[
     {desde:'', ancla:'2026-12-14'},
@@ -443,7 +436,7 @@ const DEFAULT_CFG={
 
 /* Tipos de día. c = clase de color; lic = licencia (cuenta como día no trabajado con nombre propio) */
 const TIPOS={
-  trab:{lab:'Trabajo',c:'w',short:'NOCHE'},
+  trab:{lab:'Trabajo',c:'w',short:''},
   libre:{lab:'Libre',c:'f',short:''},
   lar:{lab:'LAR',desc:'vacaciones',c:'lar',short:'LAR',lic:1},
   ld:{lab:'LD',c:'ld',short:'LD',lic:1},
@@ -465,10 +458,12 @@ function migrar(){ // tipos antiguos de la primera versión
   for(const o of Object.values(S.dias)){if(o.t==='vac')o.t='lar';if(o.t==='ap')o.t='ld';if(o.x){o.pm=Math.round(o.x*60);delete o.x}
     if(o.t==='cdoy')o.t='trab';if(o.t==='crec')o.t='libre';delete o.c}
   if(!S.cfg.bolsa)S.cfg.bolsa={min:0,fecha:''};
-  if(!S.cfg.ld)S.cfg.ld={};
+  if(!S.cfg.cupo)S.cfg.cupo={ld:{},lar:{}};
+  if(S.cfg.ld){S.cfg.cupo.ld=Object.assign({},S.cfg.ld,S.cfg.cupo.ld||{});delete S.cfg.ld}
+  for(const k of ['ld','lar'])if(!S.cfg.cupo[k])S.cfg.cupo[k]={};
 }
 function load(){
-  try{const raw=localStorage.getItem(KEY);if(raw){const j=JSON.parse(raw);if(j&&j.cfg)S={cfg:Object.assign({},DEFAULT_CFG,j.cfg),dias:j.dias||{}}}}
+  try{const raw=localStorage.getItem(KEY);if(raw){const j=JSON.parse(raw);if(j&&j.cfg)S={cfg:Object.assign(JSON.parse(JSON.stringify(DEFAULT_CFG)),j.cfg),dias:j.dias||{}}}}
   catch(e){if(mem)S=mem}
   migrar();
 }
@@ -531,15 +526,17 @@ function prolCalc(fin){const m=hm2min(fin)-hm2min(S.cfg.fin);return m>0?m:0}
 function prolMin(s){const o=S.dias[s];if(!o)return 0;return o.pf?prolCalc(o.pf):(o.pm||0)}
 const hmin=m=>{if(m<0)return '−'+hmin(-m);m=Math.round(m);const h=Math.floor(m/60),r=m%60;return (h?h+' h':'')+(h&&r?' ':'')+(r||!h?r+' min':'')};
 const fhMin=()=>+S.cfg.fhMin||510;
-/* ---------- Bolsa de LD (por año) ---------- */
-const ldIni=y=>{const v=S.cfg.ld[String(y)];return v==null||v===''?8:+v};
-const ldFijado=y=>S.cfg.ld[String(y)]!=null&&S.cfg.ld[String(y)]!=='';
-let LDN={},LDUSED={};
+/* ---------- Cupos anuales: LD y LAR (días disponibles por año) ---------- */
+const CUPOS={ld:{lab:'LD',def:8,c:'ld'},lar:{lab:'LAR',def:null,c:'lar'}};
+const cupoFijado=(t,y)=>{const v=S.cfg.cupo[t][String(y)];return v!=null&&v!==''};
+const cupoIni=(t,y)=>cupoFijado(t,y)?+S.cfg.cupo[t][String(y)]:CUPOS[t].def;
+let USADOS={ld:{},lar:{}};
 function calcLD(){
-  LDN={};LDUSED={};
-  for(const k of Object.keys(S.dias).filter(k=>S.dias[k].t==='ld').sort()){const y=k.slice(0,4);LDUSED[y]=(LDUSED[y]||0)+1;LDN[k]=LDUSED[y]}
+  USADOS={ld:{},lar:{}};
+  for(const [k,o] of Object.entries(S.dias))if(o.t in USADOS){const y=k.slice(0,4);USADOS[o.t][y]=(USADOS[o.t][y]||0)+1}
 }
-const ldQuedan=y=>ldIni(y)-(LDUSED[String(y)]||0);
+const usados=(t,y)=>USADOS[t][String(y)]||0;
+const quedan=(t,y)=>{const i=cupoIni(t,y);return i==null?null:i-usados(t,y)};
 function bolsaTotal(){
   const b=S.cfg.bolsa||{min:0,fecha:''};let suma=0,nfh=0;
   for(const [s,o] of Object.entries(S.dias))if(!b.fecha||s>=b.fecha){suma+=prolMin(s);if(o.t==='fh')nfh++}
@@ -581,11 +578,11 @@ function renderHero(){
   const pj=proximosJuicios(14)[0];
   const jHtml=pj?`<div class="jui" data-d="${pj[0]}">⚖️ <b>${pj[0]===hoy?'Hoy':pj[0]===add(hoy,1)?'Mañana':cap(fLargo(pj[0]))}</b> · ${esc(jResumen(pj[1]))}</div>`:'';
   const bt=bolsaTotal();
-  const y=hoy.slice(0,4),q=ldQuedan(y);
-  const nfh=Math.max(0,Math.floor(bt.total/fhMin()));
+  const y=hoy.slice(0,4),nfh=Math.max(0,Math.floor(bt.total/fhMin()));
+  const tm=Math.round(Math.abs(bt.total)),hc=(bt.total<0?'−':'')+Math.floor(tm/60)+'h'+(tm%60?' '+p2(tm%60)+'m':'');
+  const pc=t=>{const q=quedan(t,y),i=cupoIni(t,y);return `<div class="pill"><span><i style="background:var(--${CUPOS[t].c})"></i>${CUPOS[t].lab} ${y}</span><b>${q==null?'—':q}</b><small>${i==null?'toca para fijar':'de '+i}</small></div>`};
   const bHtml=`<div class="pills" id="heroPills">
-    <div class="pill"><span>⏱️ Bolsa de horas</span><b>${esc(hmin(bt.total))}</b><small>da para ${nfh} FH</small></div>
-    <div class="pill"><span><i style="background:var(--ld)"></i>LD ${y}</span><b>${q}</b><small>de ${ldIni(y)}</small></div></div>`;
+    <div class="pill"><span><i style="background:var(--fh)"></i>Bolsa</span><b>${esc(hc)}</b><small>${nfh} FH</small></div>${pc('ld')}${pc('lar')}</div>`;
   h.className=cls;h.innerHTML=`<div class="kick">${esc(kick)}</div><div class="big">${esc(big)}</div><div class="sub">${esc(sub)}</div>${bHtml}${jHtml}`;
 }
 $('hero').onclick=e=>{const j=e.target.closest('.jui');if(j){openDay(j.dataset.d);return}
@@ -601,7 +598,7 @@ let vY,vM; // año y mes visibles (mes 0-11)
 function setMesHoy(){const t=todayISO();vY=+t.slice(0,4);vM=+t.slice(5,7)-1}
 function celda(s,out){
   const t=eff(s),o=S.dias[s]||{},js=juicios(s);
-  const tipoLab=t==='trab0'?'NOCHE':t==='ld'&&LDN[s]?'LD '+LDN[s]:(TIPOS[t]&&TIPOS[t].short)||'';
+  const tipoLab=t==='trab0'?'':(TIPOS[t]&&TIPOS[t].short)||'';
   let lab=tipoLab,lab2='';
   const wj=js.length&&WORK.has(t);
   if(js.length)lab=wj?'':'JUICIO';
@@ -624,7 +621,7 @@ function renderMes(){
     const o=S.dias[s]||{},parts=[];
     if(FEST[s])parts.push('🎉 '+FEST[s]);
     for(const j of o.j||[])parts.push('⚖️ Juicio · '+jResumen(j)+((j.docs||[]).length?' · 📎'+j.docs.length:''));
-    if(o.t)parts.push(o.t==='ld'&&LDN[s]?'LD nº '+LDN[s]+' de '+ldIni(s.slice(0,4)):etiqueta(o.t));
+    if(o.t)parts.push(etiqueta(o.t));
     const pm=prolMin(s);if(pm||(o.fo||[]).length)parts.push('⏱️ Prolongación '+hmin(pm)+(o.pf?' (salida '+o.pf+')':'')+((o.fo||[]).length?' · 📷'+o.fo.length:''));
     if(o.n)parts.push('📝 '+o.n);
     if(parts.length)ev.push(`<div class="ev" data-d="${s}"><span class="d">${fCorto(s)}</span><span>${parts.map(esc).join('<br>')}</span></div>`);
@@ -693,17 +690,26 @@ function renderBolsa(){
     return `<div class="ev" data-d="${s}"><span class="d">${fCorto(s)}</span><span>${l.join('<br>')}</span></div>`}).join(''):'';
 }
 function renderLD(){
-  const y=String(rY),q=ldQuedan(y),u=LDUSED[y]||0;
-  $('ldAno').textContent=y;
-  $('ldQuedan').innerHTML=`Te quedan ${q}`+(q<0?' <span style="font-size:14px;color:var(--bad)">(te has pasado)</span>':'');
-  $('ldDet').textContent=ldIni(y)+' a principio de '+y+(ldFijado(y)?'':' (valor por defecto, cámbialo si tienes más)')+' − '+u+' usada'+(u===1?'':'s');
-  if(document.activeElement!==$('ldIniInp'))$('ldIniInp').value=ldIni(y);
-  const lista=Object.keys(LDN).filter(k=>k.slice(0,4)===y).sort();
-  $('ldLista').innerHTML=lista.length?lista.map(k=>`<div class="ev" data-d="${k}"><span class="d">${fCorto(k)}</span><span>LD nº ${LDN[k]}</span></div>`).join(''):'<div class="mut small">Ninguna LD marcada en '+y+'.</div>';
+  const y=String(rY);
+  $('cupos').innerHTML=Object.keys(CUPOS).map(t=>{
+    const C=CUPOS[t],i=cupoIni(t,y),q=quedan(t,y),u=usados(t,y);
+    const fechas=Object.keys(S.dias).filter(k=>S.dias[k].t===t&&k.slice(0,4)===y).sort();
+    return `<div class="card" data-t="${t}">
+      <h2><span style="color:var(--${C.c})">■</span> ${C.lab} ${y}</h2>
+      <div class="bolsa">${q==null?'Sin fijar':'Te quedan '+q}${q!=null&&q<0?' <span style="font-size:14px;color:var(--bad)">(te has pasado)</span>':''}</div>
+      <div class="mut small">${i==null?'Escribe abajo cuántos días de '+C.lab+' tienes en '+y+'.':i+' a principio de '+y+(cupoFijado(t,y)?'':' (valor por defecto)')+' − '+u+' usado'+(u===1?'':'s')}</div>
+      <label>${C.lab} a principio de año</label>
+      <div class="row"><input type="number" class="cupoInp" min="0" max="99" inputmode="numeric" value="${i==null?'':i}"><button class="pri fit cupoSave">Guardar</button></div>
+      ${fechas.length?`<div class="chips" style="margin-top:10px">${fechas.map(k=>`<button type="button" class="chip cupoDia" data-d="${k}">${fCorto(k)}</button>`).join('')}</div>`:`<div class="mut small" style="margin-top:10px">Ningún día de ${C.lab} marcado en ${y}.</div>`}
+    </div>`}).join('');
 }
-$('ldLista').onclick=e=>{const d=e.target.closest('.ev');if(d)openDay(d.dataset.d)};
-$('ldSave').onclick=()=>{const v=parseInt($('ldIniInp').value);if(isNaN(v)||v<0){toast('Pon un número válido',1);return}
-  S.cfg.ld[String(rY)]=v;save();renderAll();toast('LD de '+rY+' guardadas')};
+$('cupos').onclick=e=>{
+  const d=e.target.closest('.cupoDia');if(d){openDay(d.dataset.d);return}
+  if(!e.target.classList.contains('cupoSave'))return;
+  const c=e.target.closest('.card'),t=c.dataset.t,v=parseInt(c.querySelector('.cupoInp').value);
+  if(isNaN(v)||v<0){toast('Pon un número válido',1);return}
+  S.cfg.cupo[t][String(rY)]=v;save();renderAll();toast(CUPOS[t].lab+' de '+rY+' guardados');
+};
 $('bolsaUlt').onclick=e=>{const d=e.target.closest('.ev');if(d)openDay(d.dataset.d)};
 $('bSave').onclick=()=>{
   const h=parseInt($('bH').value)||0,m=parseInt($('bM').value)||0,f=$('bF').value;
@@ -805,10 +811,10 @@ function syncDay(){
   [...$('dTipos').children].forEach(b=>b.classList.toggle('on',b.dataset.t===vis));
   $('dHastaBox').style.display=dTipo?'block':'none';
   $('dFhInfo').style.display=dTipo==='fh'?'block':'none';
-  $('dLdInfo').style.display=dTipo==='ld'?'block':'none';
-  if(dTipo==='ld'){const y=dSel.slice(0,4),prev=Object.keys(S.dias).filter(k=>k!==dSel&&k.slice(0,4)===y&&S.dias[k].t==='ld');
-    const n=prev.filter(k=>k<dSel).length+1,q=ldIni(y)-prev.length-1;
-    $('dLdInfo').innerHTML=`Será tu <b>LD nº ${n}</b> de ${y}. `+(q>=0?`Te quedarán <b>${q}</b> de ${ldIni(y)}.`:`<span style="color:var(--bad)">Ya no te quedan LD en ${y} (tienes ${ldIni(y)}).</span>`)}
+  $('dLdInfo').style.display=dTipo in CUPOS?'block':'none';
+  if(dTipo in CUPOS){const y=dSel.slice(0,4),C=CUPOS[dTipo],i=cupoIni(dTipo,y),ya=Object.keys(S.dias).filter(k=>k!==dSel&&k.slice(0,4)===y&&S.dias[k].t===dTipo).length;
+    $('dLdInfo').innerHTML=i==null?`Aún no has puesto tus días de ${C.lab} de ${y} (en Resumen).`:(i-ya-1>=0?`Te quedarán <b>${i-ya-1}</b> ${C.lab} de ${i} en ${y}.`:`<span style="color:var(--bad)">Ya no te quedan ${C.lab} en ${y} (tienes ${i}).</span>`)
+      +' Si aplicas un rango, solo se marcan las noches de trabajo.'}
   if(dTipo==='fh')$('dFhInfo').textContent='Resta '+hmin(fhMin())+' de la bolsa de horas'+(base(dSel)!=='trab0'?'. Ojo: según el cuadrante este día libras.':'.')+' Si aplicas un rango, solo se marcan las noches de trabajo.';
 }
 function renderLJN(){
@@ -928,15 +934,15 @@ function setDia(s,obj){
 }
 function guardarDia(){
   const pf=$('dFinReal').value,n=$('dNota').value.trim();
-  if(dTipo==='ld'){const y=dSel.slice(0,4),h=$('dHasta').value;let nuevas=1;
-    if(h&&h>dSel)for(let x=add(dSel,1);x<=h;x=add(x,1))if(!(S.dias[x]&&S.dias[x].t==='ld'))nuevas++;
-    const ya=Object.keys(S.dias).filter(k=>k!==dSel&&k.slice(0,4)===y&&S.dias[k].t==='ld').length;
-    if(ya+nuevas>ldIni(y)&&!confirm('Con esta marcarías '+(ya+nuevas)+' LD en '+y+' y tienes '+ldIni(y)+'. ¿Guardar igualmente?'))return false}
+  if(dTipo in CUPOS){const y=dSel.slice(0,4),h=$('dHasta').value,C=CUPOS[dTipo],i=cupoIni(dTipo,y);let nuevas=1;
+    if(h&&h>dSel)for(let x=add(dSel,1);x<=h;x=add(x,1))if(x.slice(0,4)===y&&base(x)==='trab0'&&!(S.dias[x]&&S.dias[x].t===dTipo))nuevas++;
+    const ya=Object.keys(S.dias).filter(k=>k!==dSel&&k.slice(0,4)===y&&S.dias[k].t===dTipo).length;
+    if(i!=null&&ya+nuevas>i&&!confirm('Con esto marcarías '+(ya+nuevas)+' días de '+C.lab+' en '+y+' y tienes '+i+'. ¿Guardar igualmente?'))return false}
   if(pf&&!prolCalc(pf)&&!confirm('Esa hora no supera tu salida oficial ('+S.cfg.fin+'), así que no suma prolongación. ¿Guardar igualmente?'))return false;
   setDia(dSel,{t:dTipo,pf,pm:pf?0:dPm,n,j:dJ,fo:dFo});
   const h=$('dHasta').value;let extraDias=0;
   if(dTipo&&h&&h>dSel){for(let s=add(dSel,1);s<=h&&extraDias<366;s=add(s,1)){
-    if(dTipo==='fh'&&base(s)!=='trab0')continue; // una FH solo tiene sentido en noches de trabajo
+    if((dTipo==='fh'||dTipo in CUPOS)&&base(s)!=='trab0')continue; // FH, LD y LAR solo en noches de trabajo
     const o=S.dias[s]||{};setDia(s,Object.assign({},o,{t:dTipo}));extraDias++}}
   save();return extraDias;
 }
@@ -1015,10 +1021,10 @@ $('bkFile').onchange=async e=>{
   try{const j=JSON.parse(await f.text());if(!j.cfg||!j.dias)throw 0;
     if(!confirm('¿Sustituir los datos actuales por los de la copia?'))return;
     for(const [id,d] of Object.entries(j.docs||{}))await docsDB.put(id,{name:d.name,type:d.type||'application/pdf',data:b642ab(d.b64)});
-    S={cfg:Object.assign({},DEFAULT_CFG,j.cfg),dias:j.dias};migrar();rebuildFest();save();limpiarHuerfanos();renderAll();toast('Copia restaurada')}
+    S={cfg:Object.assign(JSON.parse(JSON.stringify(DEFAULT_CFG)),j.cfg),dias:j.dias};migrar();rebuildFest();save();limpiarHuerfanos();renderAll();toast('Copia restaurada')}
   catch(err){toast('Ese archivo no es una copia válida',1)}
 };
-$('resetAll').onclick=()=>{if(!confirm('Se borrarán licencias, juicios, prolongaciones (con sus PDF y fotos), la bolsa de horas, las LD, notas y ajustes. ¿Seguro?'))return;
+$('resetAll').onclick=()=>{if(!confirm('Se borrarán licencias, juicios, prolongaciones (con sus PDF y fotos), la bolsa de horas, las LD y LAR, notas y ajustes. ¿Seguro?'))return;
   S={cfg:JSON.parse(JSON.stringify(DEFAULT_CFG)),dias:{}};rebuildFest();save();limpiarHuerfanos();renderAll();toast('Datos borrados')};
 
 /* ---------- Navegación ---------- */

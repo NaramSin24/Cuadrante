@@ -10,7 +10,7 @@ Calendario de turnos de noche (7 trabajadas / 7 libres) para el iPhone. Una sola
 ## Qué hace
 - Ciclo 7×7 automático y asistente para el cambio de cadencia anual (Ajustes).
 - Vista mensual por colores y vista anual.
-- LAR, LD (numeradas y descontadas de la bolsa anual de LD), LEF, LJN, LEX, FH y Baja.
+- LAR y LD con su contador anual (se descuentan al marcarlas), LEF, LJN, LEX, FH y Baja.
 - Juicios con juzgado, sala, hora, agentes, nº de diligencias y PDF adjuntos; botón para librar la noche anterior con LJN.
 - Prolongación calculada desde la hora real de salida, con foto de la hoja.
 - Bolsa de horas: saldo manual + prolongaciones − 8,5 h por cada FH.
