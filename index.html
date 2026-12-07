@@ -615,13 +615,14 @@ function renderHero(){
   const pj=proximosJuicios(14)[0];
   const jHtml=pj?`<div class="jui" data-d="${pj[0]}">⚖️ <b>${pj[0]===hoy?'Hoy':pj[0]===add(hoy,1)?'Mañana':cap(fLargo(pj[0]))}</b> · ${esc(jResumen(pj[1]))}</div>`:'';
   const bt=bolsaTotal();
-  const y=hoy.slice(0,4),nfh=Math.max(0,Math.floor(bt.total/fhMin()));
+  // LD y LAR del año del mes que estás viendo (hoy si es este año; 1 de enero si es un año futuro; 31 de diciembre si es pasado)
+  const cy=hoy.slice(0,4),y=String(vY||cy),ref=y===cy?hoy:y>cy?y+'-01-01':y+'-12-31',nfh=Math.max(0,Math.floor(bt.total/fhMin()));
   const tm=Math.round(Math.abs(bt.total)),hc=(bt.total<0?'−':'')+Math.floor(tm/60)+'h'+(tm%60?' '+p2(tm%60)+'m':'');
   const pc=t=>{
-    const i=cupoIni(t,y),tot=disponibleEn(t,hoy),prevN=bkDe(t,+y-1,'n'),parts=[];
+    const i=cupoIni(t,y),tot=disponibleEn(t,ref),prevN=bkDe(t,+y-1,'n'),parts=[];
     const cur=((bkDe(t,y,'n')||{}).rem||0)+((bkDe(t,y,'b')||{}).rem||0);
-    if(i!=null)parts.push((parts.length||cur!==i?cur+' ':'')+'de '+i+(hoy.slice(5,7)==='12'&&(bkDe(t,y,'n')||{}).rem>0?' · hasta '+dm(fCad(t,y)):''));
-    if(prevN&&prevN.rem>0&&hoy<=prevN.end)parts.push('+'+prevN.rem+' de '+(+y-1)+' hasta '+dm(prevN.end));
+    if(i!=null)parts.push((parts.length||cur!==i?cur+' ':'')+'de '+i+(y===cy&&hoy.slice(5,7)==='12'&&(bkDe(t,y,'n')||{}).rem>0?' · hasta '+dm(fCad(t,y)):''));
+    if(prevN&&prevN.rem>0&&ref<=prevN.end)parts.push('+'+prevN.rem+' de '+(+y-1)+' hasta '+dm(prevN.end));
     const pb=ASIG[t].bk.filter(b=>b.kind==='b'&&b.y<+y).reduce((n,b)=>n+b.rem,0);if(pb)parts.push('+'+pb+' por baja');
     const nada=i==null&&!tot;
     return `<div class="pill"><span><i style="background:var(--${CUPOS[t].c})"></i>${CUPOS[t].lab} ${y}</span><b>${nada?'—':tot}</b><small>${nada?'toca para fijar':parts.join('<br>')}</small></div>`};
@@ -673,9 +674,9 @@ function renderMes(){
   $('mEvents').innerHTML=`<div class="mut small" style="margin-bottom:4px">${trab} noches de trabajo este mes · ${hfmt(trab*minsTurno())}</div>`+(ev.join('')||'<div class="mut small">Sin cambios ni notas este mes.</div>');
 }
 $('dows').innerHTML=['L','M','X','J','V','S','D'].map(d=>`<div class="dow">${d}</div>`).join('');
-$('prevM').onclick=()=>{vM--;if(vM<0){vM=11;vY--}renderMes()};
-$('nextM').onclick=()=>{vM++;if(vM>11){vM=0;vY++}renderMes()};
-$('hoyM').onclick=()=>{setMesHoy();renderMes()};
+$('prevM').onclick=()=>{vM--;if(vM<0){vM=11;vY--}renderHero();renderMes()};
+$('nextM').onclick=()=>{vM++;if(vM>11){vM=0;vY++}renderHero();renderMes()};
+$('hoyM').onclick=()=>{setMesHoy();renderHero();renderMes()};
 $('mGrid').onclick=e=>{const d=e.target.closest('.day');if(d)openDay(d.dataset.d)};
 $('mEvents').onclick=e=>{const d=e.target.closest('.ev');if(d)openDay(d.dataset.d)};
 (()=>{let x0=null,y0=null;const g=$('mGrid');

@@ -1,5 +1,5 @@
 // Guarda la app en el móvil para que abra sin cobertura. Cambia VERSION al publicar cambios.
-const VERSION='cuadrante-v14';
+const VERSION='cuadrante-v15';
 const FILES=['./','./index.html','./manifest.json','./icon-180.png','./icon-512.png','./pdfjs/pdf.min.js','./pdfjs/pdf.worker.min.js'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(VERSION).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==VERSION).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
