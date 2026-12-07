@@ -1047,7 +1047,7 @@ load();rebuildFest();setMesHoy();yY=vY;rY=vY;rM=vM;
 tick();setInterval(()=>{tick();renderHero()},30000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){tick();renderAll()}});
 renderAll();limpiarHuerfanos();
-if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{})}
 </script>
 </body>
 </html>
