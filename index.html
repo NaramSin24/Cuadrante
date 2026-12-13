@@ -26,7 +26,8 @@
   --fh:#facc15;     /* FH: amarillo */
   --lex:#0e9fb8;    /* LEX: turquesa */
   --b:#dc2626;      /* Baja: rojo */
-  --j:#f97316       /* JUICIO: naranja */
+  --j:#f97316;      /* JUICIO: naranja */
+  --nota:#a3e635    /* Banda de nota: verde lima (no coincide con ningún tipo de día) */
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--tx)}
@@ -93,7 +94,7 @@ label{display:block;font-size:12px;font-weight:600;color:var(--mut);margin:12px 
 .day.c-fh{background:var(--fh);border-color:#fef08a;color:#1c1400}
 .day.c-j{background:var(--j);border-color:#fdba74;color:#1c0a00}
 .day.c-wj{background:var(--w);border:2px solid var(--j);color:#fff}
-.day .band{position:absolute;left:0;right:0;bottom:0;height:30%;background:var(--j);color:#1c0a00;font-size:9.5px;font-weight:800;letter-spacing:.02em;display:flex;align-items:center;justify-content:center}
+.day .band{position:absolute;z-index:3;left:0;right:0;bottom:0;height:30%;background:var(--j);color:#1c0a00;font-size:9.5px;font-weight:800;letter-spacing:.02em;display:flex;align-items:center;justify-content:center}
 .md.c-wj{background:linear-gradient(180deg,var(--w) 50%,var(--j) 50%);color:#fff}
 .day.today{outline:3px solid #fff;outline-offset:1px}
 .day .badges{position:absolute;top:5px;left:5px;display:flex;flex-direction:column;gap:3px;line-height:1}
@@ -101,6 +102,12 @@ label{display:block;font-size:12px;font-weight:600;color:var(--mut);margin:12px 
 .dot.fe{background:var(--fest)}
 .dot.no{background:#e8edf6}
 .day.c-j .dot.no{background:#1c0a00}
+/* Banda diagonal en la esquina inferior derecha de los días con nota */
+.day.nota::after{content:'';position:absolute;right:0;bottom:0;width:46%;aspect-ratio:1;pointer-events:none;z-index:2;
+  background:linear-gradient(135deg,transparent 0 47%,#0b0f18aa 47% 49.5%,var(--nota) 49.5% 68.5%,#0b0f18aa 68.5% 71%,transparent 71%);
+  -webkit-print-color-adjust:exact;print-color-adjust:exact}
+.day.c-wj.nota::after{bottom:30%;width:40%} /* encima de la franja de juicio */
+.sw.nota-sw{background:linear-gradient(135deg,var(--card2) 0 42%,var(--nota) 42% 72%,var(--card2) 72%)}
 .legend{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:12px;font-size:12px;color:var(--mut)}
 .legend span{display:inline-flex;align-items:center;gap:5px}
 .sw{width:12px;height:12px;border-radius:3px;display:inline-block;border:1px solid var(--line)}
@@ -636,7 +643,7 @@ $('hero').onclick=e=>{const j=e.target.closest('.jui');if(j){openDay(j.dataset.d
 /* ---------- Leyenda ---------- */
 $('legend').innerHTML=[['w','Trabajo'],['f','Libre'],['lar','LAR'],['ld','LD'],['lef','LEF'],['lnj','LJN'],['lex','LEX'],['fh','FH'],['b','Baja'],['j','Juicio']]
   .map(([c,l])=>`<span><i class="sw" style="background:${COLOR[c]}"></i>${l}</span>`).join('')+
-  '<span><i class="sw" style="background:linear-gradient(180deg,var(--w) 50%,var(--j) 50%)"></i>Juicio + noche</span><span><i class="dot fe"></i>Festivo</span><span><i class="dot no" style="border:1px solid var(--mut)"></i>Nota</span>';
+  '<span><i class="sw" style="background:linear-gradient(180deg,var(--w) 50%,var(--j) 50%)"></i>Juicio + noche</span><span><i class="dot fe"></i>Festivo</span><span><i class="sw nota-sw"></i>Nota</span>';
 
 /* ---------- Vista mensual ---------- */
 let vY,vM; // año y mes visibles (mes 0-11)
@@ -648,8 +655,8 @@ function celda(s,out){
   const wj=js.length&&WORK.has(t);
   if(js.length)lab=wj?'':'JUICIO';
   const pm=prolMin(s);if(pm)lab2='+'+(pm>=60?Math.floor(pm/60)+'h'+(pm%60?p2(pm%60):''):pm+"'");
-  const badges=(FEST[s]?'<i class="dot fe"></i>':'')+(o.n?'<i class="dot no"></i>':'');
-  return `<div class="day c-${claseDia(s)}${out?' out':''}${s===todayISO()?' today':''}" data-d="${s}">
+  const badges=(FEST[s]?'<i class="dot fe"></i>':''); // la nota se marca con la banda de la esquina
+  return `<div class="day c-${claseDia(s)}${o.n?' nota':''}${out?' out':''}${s===todayISO()?' today':''}" data-d="${s}">
     <span class="n">${+s.slice(8)}</span>${lab?`<span class="lab">${lab}</span>`:''}${lab2?`<span class="lab2">${lab2}</span>`:''}${wj?'<span class="band">JUICIO</span>':''}
     <div class="badges">${badges}</div></div>`;
 }
