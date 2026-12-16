@@ -546,6 +546,12 @@ const hfmt=m=>{const h=Math.floor(m/60),r=Math.round(m%60);return h+(r?'h '+p2(r
 const hm2min=t=>{const [h,m]=String(t).split(':').map(Number);return h*60+m};
 function prolCalc(fin){const m=hm2min(fin)-hm2min(S.cfg.fin);return m>0?m:0}
 function prolMin(s){const o=S.dias[s];if(!o)return 0;return o.pf?prolCalc(o.pf):(o.pm||0)}
+// Valor en la bolsa: desde las noches que empiezan el PROL_DESDE, cada hora de prolongación vale 2 h,
+// o 2 h 15 min si se sale en domingo o festivo (la prolongación cae el día siguiente al de inicio).
+const PROL_DESDE='2026-12-16';
+function prolFactor(s){if(s<PROL_DESDE)return 1;const sal=add(s,1);return (FEST[sal]||D(sal).getUTCDay()===0)?2.25:2}
+const prolBolsa=s=>Math.round(prolMin(s)*prolFactor(s));
+const prolTxtFactor=s=>{const f=prolFactor(s);return f===1?'':f===2?'×2':'×2 h 15 (domingo/festivo)'};
 const hmin=m=>{if(m<0)return '−'+hmin(-m);m=Math.round(m);const h=Math.floor(m/60),r=m%60;return (h?h+' h':'')+(h&&r?' ':'')+(r||!h?r+' min':'')};
 const fhMin=()=>+S.cfg.fhMin||510;
 /* ---------- Cupos anuales: LD y LAR (días disponibles por año) ---------- */
@@ -583,7 +589,7 @@ const disponibleEn=(t,d,A)=>(A||ASIG[t]).bk.filter(b=>b.start<=d&&(!b.end||d<=b.
 const dm=iso=>(+iso.slice(8))+'/'+(+iso.slice(5,7));
 function bolsaTotal(){
   const b=S.cfg.bolsa||{min:0,fecha:''};let suma=0,nfh=0;
-  for(const [s,o] of Object.entries(S.dias))if(!b.fecha||s>=b.fecha){suma+=prolMin(s);if(o.t==='fh')nfh++}
+  for(const [s,o] of Object.entries(S.dias))if(!b.fecha||s>=b.fecha){suma+=prolBolsa(s);if(o.t==='fh')nfh++}
   return {ini:b.min||0,suma,nfh,resta:nfh*fhMin(),total:(b.min||0)+suma-nfh*fhMin(),fecha:b.fecha};
 }
 const jResumen=j=>[j.hora,j.juz,j.sala&&'sala '+j.sala].filter(Boolean).join(' · ')||'Sin datos';
@@ -674,7 +680,7 @@ function renderMes(){
     if(FEST[s])parts.push('🎉 '+FEST[s]);
     for(const j of o.j||[])parts.push('⚖️ Juicio · '+jResumen(j)+((j.docs||[]).length?' · 📎'+j.docs.length:''));
     if(o.t)parts.push(etiqueta(o.t));
-    const pm=prolMin(s);if(pm||(o.fo||[]).length)parts.push('⏱️ Prolongación '+hmin(pm)+(o.pf?' (salida '+o.pf+')':'')+((o.fo||[]).length?' · 📷'+o.fo.length:''));
+    const pm=prolMin(s);if(pm||(o.fo||[]).length)parts.push('⏱️ Prolongación '+hmin(pm)+(o.pf?' (salida '+o.pf+')':'')+(pm&&prolFactor(s)!==1?' → +'+hmin(prolBolsa(s))+' a la bolsa':'')+((o.fo||[]).length?' · 📷'+o.fo.length:''));
     if(o.n)parts.push('📝 '+o.n);
     if(parts.length)ev.push(`<div class="ev" data-d="${s}"><span class="d">${fCorto(s)}</span><span>${parts.map(esc).join('<br>')}</span></div>`);
   }
@@ -738,7 +744,7 @@ function renderBolsa(){
   const ult=Object.keys(S.dias).filter(s=>(prolMin(s)||S.dias[s].t==='fh')&&(!b.fecha||s>=b.fecha)).sort().reverse().slice(0,10);
   $('bolsaUlt').innerHTML=ult.length?'<div class="mut small">Últimos movimientos de la bolsa</div>'+ult.map(s=>{const o=S.dias[s],l=[];
     if(o.t==='fh')l.push(`<span style="color:var(--bad)">−${esc(hmin(fhMin()))} · FH</span>`);
-    if(prolMin(s))l.push(`<span style="color:var(--ok)">+${esc(hmin(prolMin(s)))}</span>${o.pf?' · salida '+esc(o.pf):''}${(o.fo||[]).length?' · 📷':''}`);
+    if(prolMin(s))l.push(`<span style="color:var(--ok)">+${esc(hmin(prolBolsa(s)))}</span>${prolFactor(s)!==1?' · '+esc(hmin(prolMin(s)))+' '+esc(prolTxtFactor(s)):''}${o.pf?' · salida '+esc(o.pf):''}${(o.fo||[]).length?' · 📷':''}`);
     return `<div class="ev" data-d="${s}"><span class="d">${fCorto(s)}</span><span>${l.join('<br>')}</span></div>`}).join(''):'';
 }
 function renderLD(){
@@ -976,7 +982,7 @@ $('pdfFile').onchange=async e=>{
 };
 function renderProl(){
   const f=$('dFinReal').value,c=$('dCalc');
-  if(f){const m=prolCalc(f);c.innerHTML=m?`Prolongación: <b>${esc(hmin(m))}</b> (salida oficial ${esc(S.cfg.fin)}). Se suma a la bolsa.`:`Has salido a tu hora o antes (${esc(S.cfg.fin)}): no hay prolongación.`}
+  if(f){const m=prolCalc(f),k=dSel?prolFactor(dSel):1;c.innerHTML=m?`Prolongación: <b>${esc(hmin(m))}</b> (salida oficial ${esc(S.cfg.fin)}). `+(k===1?'Se suma a la bolsa.':`Suma <b>${esc(hmin(Math.round(m*k)))}</b> a la bolsa (${k===2?'×2, salida en día normal':'×2 h 15 min, salida en domingo o festivo'}).`):`Has salido a tu hora o antes (${esc(S.cfg.fin)}): no hay prolongación.`}
   else c.innerHTML=dPm?`Prolongación apuntada antes: <b>${esc(hmin(dPm))}</b>. Pon la hora real de salida para recalcularla.`:'Sin prolongación. Pon la hora a la que saliste de verdad y la app calcula el tiempo.';
 }
 $('dFinReal').addEventListener('input',renderProl);$('dFinReal').addEventListener('change',renderProl);
