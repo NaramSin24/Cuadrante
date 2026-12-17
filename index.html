@@ -24,6 +24,7 @@
   --lef:#8b5a2b;    /* LEF: marrón */
   --lnj:#db2777;    /* LJN: rosa */
   --fh:#facc15;     /* FH: amarillo */
+  --fcl:#cbd5e1;    /* FCL: plata */
   --lex:#0e9fb8;    /* LEX: turquesa */
   --b:#dc2626;      /* Baja: rojo */
   --j:#f97316;      /* JUICIO: naranja */
@@ -92,6 +93,7 @@ label{display:block;font-size:12px;font-weight:600;color:var(--mut);margin:12px 
 .day.c-lex{background:var(--lex);border-color:#67e8f9;color:#fff}
 .day.c-b{background:var(--b);border-color:#fca5a5;color:#fff}
 .day.c-fh{background:var(--fh);border-color:#fef08a;color:#1c1400}
+.day.c-fcl{background:var(--fcl);border-color:#e2e8f0;color:#0f172a}
 .day.c-j{background:var(--j);border-color:#fdba74;color:#1c0a00}
 .day.c-wj{background:var(--w);border:2px solid var(--j);color:#fff}
 .day .band{position:absolute;z-index:3;left:0;right:0;bottom:0;height:30%;background:var(--j);color:#1c0a00;font-size:9.5px;font-weight:800;letter-spacing:.02em;display:flex;align-items:center;justify-content:center}
@@ -132,6 +134,7 @@ label{display:block;font-size:12px;font-weight:600;color:var(--mut);margin:12px 
 .md.c-lex{background:var(--lex);color:#fff}
 .md.c-b{background:var(--b);color:#fff}
 .md.c-fh{background:var(--fh);color:#1c1400}
+.md.c-fcl{background:var(--fcl);color:#0f172a}
 .md.c-j{background:var(--j);color:#1c0a00}
 .md.fe{box-shadow:inset 0 -2px 0 var(--fest)}
 .md.today{outline:1.5px solid #fff}
@@ -169,6 +172,12 @@ nav button.on{color:#93c5fd}
 .sheet{background:var(--card);border:1px solid var(--line);border-radius:18px 18px 0 0;width:100%;max-width:560px;
   max-height:92vh;overflow:auto;padding:16px 16px calc(16px + var(--sab))}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
+.chk{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--tx);font-weight:600;margin-top:12px}
+.chk input{width:22px;height:22px;flex:0 0 auto;margin:0}
+.opt{display:block;width:100%;text-align:left;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--tx)}
+.opt b{display:block;font-size:16px}
+.opt span{font-size:12px;color:var(--mut)}
+.opt.on{border-color:var(--ac);box-shadow:0 0 0 1px var(--ac)}
 .chip{border-radius:999px;padding:7px 11px;font-size:13px;border:1px solid var(--line);background:var(--card2);color:var(--tx);font-weight:600;display:inline-flex;align-items:center;gap:6px}
 .chip .sw{width:10px;height:10px;border:0}
 .chip.on{background:#e8edf6;color:#0d1119;border-color:#e8edf6}
@@ -215,6 +224,7 @@ nav button.on{color:#93c5fd}
   .day.c-lex{background:#a5f3fc!important}
   .day.c-b{background:#fecaca!important}
   .day.c-fh{background:#fef08a!important}
+  .day.c-fcl{background:#e2e8f0!important}
   .day.c-j{background:#fed7aa!important}
   .day.c-wj{background:#bfdbfe!important}
   .day .band{background:#fed7aa!important}
@@ -245,7 +255,7 @@ nav button.on{color:#93c5fd}
       <div class="grid" id="dows"></div>
       <div class="grid" id="mGrid" style="margin-top:4px"></div>
       <div class="legend" id="legend"></div>
-      <p class="mut small noprint" style="margin:8px 0 0">Cada día marca la noche que empieza esa tarde. Toca un día para marcar licencias, juicios, cambios, prolongaciones o notas.</p>
+      <p class="mut small noprint" id="mAyuda" style="margin:8px 0 0"></p>
       <div class="events" id="mEvents"></div>
     </div>
   </section>
@@ -285,6 +295,7 @@ nav button.on{color:#93c5fd}
       <div class="row"><input type="date" id="bF"><button class="pri fit" id="bSave">Guardar saldo</button></div>
       <div id="bolsaUlt" style="margin-top:10px"></div>
     </div>
+    <div id="fclCard"></div>
     <div id="cupos"></div>
     <div class="card">
       <h2>Próximos juicios</h2>
@@ -312,17 +323,17 @@ nav button.on{color:#93c5fd}
       <p class="mut small" style="margin:4px 0 10px">Cuando os comuniquen el cambio de cadencia del año, prográmalo aquí y todo el calendario posterior se recalcula solo.</p>
       <button class="pri" id="addTramo" style="width:100%">Programar cambio de cadencia</button>
       <div id="tramos" style="margin-top:10px"></div>
-      <label for="cAncla">Ciclo inicial: una noche que fue la primera de un bloque de trabajo</label>
+      <label for="cAncla" id="lAncla"></label>
       <input type="date" id="cAncla">
     </div>
     <div class="card">
-      <h2>Turno</h2>
+      <div class="row" style="align-items:center"><h2 style="flex:1">Turno: <span id="turnoNom"></span></h2><button class="sm fit" id="cambiarTurno" type="button">Cambiar turno</button></div>
       <div class="row">
         <div><label for="cIni">Entrada</label><input type="time" id="cIni"></div>
-        <div><label for="cFin">Salida (día siguiente)</label><input type="time" id="cFin"></div>
+        <div><label for="cFin" id="lFin"></label><input type="time" id="cFin"></div>
       </div>
       <div class="row">
-        <div><label for="cTrab">Noches trabajadas</label><input type="number" id="cTrab" min="1" max="30" inputmode="numeric"></div>
+        <div><label for="cTrab" id="lTrab"></label><input type="number" id="cTrab" min="1" max="30" inputmode="numeric"></div>
         <div><label for="cLib">Días libres</label><input type="number" id="cLib" min="1" max="30" inputmode="numeric"></div>
       </div>
       <div class="row">
@@ -375,6 +386,7 @@ nav button.on{color:#93c5fd}
     <div class="chips" id="dTipos"></div>
     <div id="dFhInfo" class="calc" style="display:none"></div>
     <div id="dLdInfo" class="calc" style="display:none"></div>
+    <div id="dFclInfo" class="calc" style="display:none"></div>
     <div id="dHastaBox">
       <label for="dHasta">Aplicar hasta (opcional, para varios días seguidos)</label>
       <input type="date" id="dHasta">
@@ -389,7 +401,7 @@ nav button.on{color:#93c5fd}
 
     <div class="sec">
       <h2>⏱️ Prolongación</h2>
-      <label for="dFinReal">Hora real de salida (mañana del <span id="dFinDia"></span>)</label>
+      <label for="dFinReal" id="lFinReal"></label>
       <div class="row"><input type="time" id="dFinReal"><button type="button" class="sm fit" id="dFinQuitar">Quitar</button></div>
       <div class="calc" id="dCalc"></div>
       <label>Foto de la hoja de prolongación</label>
@@ -417,14 +429,29 @@ nav button.on{color:#93c5fd}
 <div class="modal" id="cadModal">
   <div class="sheet">
     <div class="row"><h2>Programar cambio de cadencia</h2><button class="fit sm" id="cuClose">Cancelar</button></div>
-    <p class="mut small" style="margin:8px 0 0">Pon la última noche que trabajas con la cadencia de ahora y la primera noche que trabajas con la nueva. Los días de en medio quedan libres.</p>
-    <label for="cuUlt">Última noche de trabajo con la cadencia actual</label>
+    <p class="mut small" id="cuAyuda" style="margin:8px 0 0"></p>
+    <label for="cuUlt" id="lCuUlt"></label>
     <input type="date" id="cuUlt">
-    <label for="cuPrim">Primera noche de trabajo con la cadencia nueva</label>
+    <label for="cuPrim" id="lCuPrim"></label>
     <input type="date" id="cuPrim">
     <div class="calc" id="cuTxt" style="margin-top:12px"></div>
     <div id="cuPrev" style="margin-top:10px"></div>
     <button class="pri" id="cuSave" style="width:100%;margin-top:14px">Guardar cambio</button>
+  </div>
+</div>
+<div class="modal" id="turnoModal">
+  <div class="sheet">
+    <div class="row"><h2 style="flex:1">¿Qué turno haces?</h2><button class="fit sm" id="tuClose" type="button">Cancelar</button></div>
+    <p class="mut small" id="tuAyuda" style="margin:8px 0 10px"></p>
+    <div id="tuOpts" style="display:grid;gap:8px"></div>
+    <div id="tuBox" style="display:none">
+      <div id="tuTipoBox"><label for="tuTipo">La fecha que vas a poner es…</label>
+        <select id="tuTipo"><option value="full">un lunes de semana completa (trabajas de lunes a domingo y el lunes siguiente)</option><option value="solo">el lunes suelto (la semana en que solo trabajas el lunes)</option></select></div>
+      <label for="tuDate" id="lTuDate"></label>
+      <input type="date" id="tuDate">
+      <div class="calc" id="tuTxt" style="margin-top:12px"></div>
+      <button class="pri" id="tuSave" type="button" style="width:100%;margin-top:14px">Empezar</button>
+    </div>
   </div>
 </div>
 <div class="modal" id="imgModal"><img id="imgView" alt="Hoja de prolongación">
@@ -437,8 +464,9 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 
 /* ---------- Configuración inicial (personalizada) ---------- */
 const DEFAULT_CFG={
-  ini:'21:45', fin:'06:15', trab:7, lib:7,
+  ini:'21:45', fin:'06:15', trab:7, lib:7, turno:'noche',
   bolsa:{min:0, fecha:''},   // saldo de la bolsa de horas introducido a mano y su fecha
+  fcl:{n:0, fecha:''},       // saldo de FCL (festivos trabajados) introducido a mano y su fecha
   fhMin:510,                 // minutos que descuenta cada FH (8 h 30 min)
   cupo:{ld:{},lar:{}},       // LD y LAR disponibles a principio de cada año, p. ej. {ld:{"2027":8},lar:{"2027":22}}
   // desde: fecha a partir de la que manda la cadencia; ancla: una noche que es la 1ª de un bloque de trabajo
@@ -456,6 +484,17 @@ const DEFAULT_CFG={
   ]
 };
 
+/* Perfiles de turno. prol = [valor de cada hora de prolongación en día normal, en domingo/festivo];
+   comp = minutos que compensa un juicio fuera de horario; ljn = tiene LJN; fcl = genera FCL por festivo trabajado */
+const PERFILES={
+  manana:{lab:'Mañana',ini:'05:45',fin:'14:15',trab:8,lib:6,cruza:false,prol:[1.75,2],comp:330,ljn:false,fcl:true,desc:'05:45 – 14:15 · 8 días trabajados y 6 libres'},
+  tarde:{lab:'Tarde',ini:'13:45',fin:'22:15',trab:8,lib:6,cruza:false,prol:[1.75,2],comp:330,ljn:false,fcl:true,desc:'13:45 – 22:15 · 8 días trabajados y 6 libres'},
+  noche:{lab:'Noche',ini:'21:45',fin:'06:15',trab:7,lib:7,cruza:true,prol:[2,2.25],comp:360,ljn:true,fcl:false,desc:'21:45 – 06:15 · 7 noches trabajadas y 7 libres'}
+};
+const P=()=>PERFILES[S.cfg.turno]||PERFILES.noche;
+// Palabras según el turno (noche o día)
+const W=()=>P().cruza?{u:'noche',U:'noches',el:'la',ult:'última',prim:'primera'}:{u:'día',U:'días',el:'el',ult:'último',prim:'primer'};
+
 /* Tipos de día. c = clase de color; lic = licencia (cuenta como día no trabajado con nombre propio) */
 const TIPOS={
   trab:{lab:'Trabajo',c:'w',short:''},
@@ -466,26 +505,31 @@ const TIPOS={
   lnj:{lab:'LJN',desc:'juicio noche',c:'lnj',short:'LJN',lic:1},
   lex:{lab:'LEX',desc:'exámenes oficiales',c:'lex',short:'LEX',lic:1},
   fh:{lab:'FH',desc:'día con horas',c:'fh',short:'FH',lic:1},
+  fcl:{lab:'FCL',desc:'festivo trabajado canjeado',c:'fcl',short:'FCL',lic:1},
   baja:{lab:'Baja',c:'b',short:'BAJA',lic:1}
 };
 const LICS=Object.keys(TIPOS).filter(k=>TIPOS[k].lic);
-const COLOR={w:'var(--w)',f:'#273148',lar:'var(--lar)',ld:'var(--ld)',lef:'var(--lef)',lnj:'var(--lnj)',lex:'var(--lex)',fh:'var(--fh)',b:'var(--b)',j:'var(--j)'};
+// Licencias que existen en el turno elegido (LJN solo noche; FCL solo mañana y tarde)
+const licsAct=()=>LICS.filter(k=>(k!=='lnj'||P().ljn)&&(k!=='fcl'||P().fcl));
+const COLOR={w:'var(--w)',f:'#273148',lar:'var(--lar)',ld:'var(--ld)',lef:'var(--lef)',lnj:'var(--lnj)',lex:'var(--lex)',fh:'var(--fh)',fcl:'var(--fcl)',b:'var(--b)',j:'var(--j)'};
 const WORK=new Set(['trab0','trab']);
 
 /* ---------- Datos ---------- */
 const KEY='cuadrante_v1';
 let S={cfg:JSON.parse(JSON.stringify(DEFAULT_CFG)),dias:{}};
-let mem=null;
+let mem=null,firstRun=false;
 function migrar(){ // tipos antiguos de la primera versión
   for(const o of Object.values(S.dias)){if(o.t==='vac')o.t='lar';if(o.t==='ap')o.t='ld';if(o.x){o.pm=Math.round(o.x*60);delete o.x}
     if(o.t==='cdoy')o.t='trab';if(o.t==='crec')o.t='libre';delete o.c}
   if(!S.cfg.bolsa)S.cfg.bolsa={min:0,fecha:''};
+  if(!S.cfg.turno)S.cfg.turno='noche';
+  if(!S.cfg.fcl)S.cfg.fcl={n:0,fecha:''};
   if(!S.cfg.cupo)S.cfg.cupo={ld:{},lar:{}};
   if(S.cfg.ld){S.cfg.cupo.ld=Object.assign({},S.cfg.ld,S.cfg.cupo.ld||{});delete S.cfg.ld}
   for(const k of ['ld','lar'])if(!S.cfg.cupo[k])S.cfg.cupo[k]={};
 }
 function load(){
-  try{const raw=localStorage.getItem(KEY);if(raw){const j=JSON.parse(raw);if(j&&j.cfg)S={cfg:Object.assign(JSON.parse(JSON.stringify(DEFAULT_CFG)),j.cfg),dias:j.dias||{}}}}
+  try{const raw=localStorage.getItem(KEY);if(raw){const j=JSON.parse(raw);if(j&&j.cfg)S={cfg:Object.assign(JSON.parse(JSON.stringify(DEFAULT_CFG)),j.cfg),dias:j.dias||{}}}else firstRun=true}
   catch(e){if(mem)S=mem}
   migrar();
 }
@@ -549,9 +593,11 @@ function prolMin(s){const o=S.dias[s];if(!o)return 0;return o.pf?prolCalc(o.pf):
 // Valor en la bolsa: desde las noches que empiezan el PROL_DESDE, cada hora de prolongación vale 2 h,
 // o 2 h 15 min si se sale en domingo o festivo (la prolongación cae el día siguiente al de inicio).
 const PROL_DESDE='2026-12-16';
-function prolFactor(s){if(s<PROL_DESDE)return 1;const sal=add(s,1);return (FEST[sal]||D(sal).getUTCDay()===0)?2.25:2}
+const prolSal=s=>P().cruza?add(s,1):s; // día en que se sale (el siguiente en noche, el mismo en mañana y tarde)
+const prolFes=s=>{const sal=prolSal(s);return !!FEST[sal]||D(sal).getUTCDay()===0};
+function prolFactor(s){if(P().cruza&&s<PROL_DESDE)return 1;return P().prol[prolFes(s)?1:0]}
 const prolBolsa=s=>Math.round(prolMin(s)*prolFactor(s));
-const prolTxtFactor=s=>{const f=prolFactor(s);return f===1?'':f===2?'×2':'×2 h 15 (domingo/festivo)'};
+const prolTxtFactor=s=>{const f=prolFactor(s);return f===1?'':'×'+String(f).replace('.',',')+(prolFes(s)?' (domingo/festivo)':'')};
 const hmin=m=>{if(m<0)return '−'+hmin(-m);m=Math.round(m);const h=Math.floor(m/60),r=m%60;return (h?h+' h':'')+(h&&r?' ':'')+(r||!h?r+' min':'')};
 const fhMin=()=>+S.cfg.fhMin||510;
 /* ---------- Cupos anuales: LD y LAR (días disponibles por año) ---------- */
@@ -587,10 +633,25 @@ const bkDe=(t,y,kind)=>ASIG[t].bk.find(b=>b.y===+y&&b.kind===kind);
 // Lo que se puede gastar en una fecha (sin contar lo caducado)
 const disponibleEn=(t,d,A)=>(A||ASIG[t]).bk.filter(b=>b.start<=d&&(!b.end||d<=b.end)).reduce((n,b)=>n+b.rem,0);
 const dm=iso=>(+iso.slice(8))+'/'+(+iso.slice(5,7));
+// Juicio fuera del horario de trabajo: compensa una vez por día (cuando llega ese día) si el juicio está marcado
+const compJ=s=>{const o=S.dias[s];return o&&(o.j||[]).some(j=>j.comp===true)&&s<=todayISO()?P().comp:0};
+// Por defecto compensa siempre, salvo en turno de mañana yendo de servicio (día trabajado)
+const compAuto=s=>!(S.cfg.turno==='manana'&&worked(s));
 function bolsaTotal(){
-  const b=S.cfg.bolsa||{min:0,fecha:''};let suma=0,nfh=0;
-  for(const [s,o] of Object.entries(S.dias))if(!b.fecha||s>=b.fecha){suma+=prolBolsa(s);if(o.t==='fh')nfh++}
-  return {ini:b.min||0,suma,nfh,resta:nfh*fhMin(),total:(b.min||0)+suma-nfh*fhMin(),fecha:b.fecha};
+  const b=S.cfg.bolsa||{min:0,fecha:''};let suma=0,nfh=0,comp=0;
+  for(const [s,o] of Object.entries(S.dias))if(!b.fecha||s>=b.fecha){suma+=prolBolsa(s);comp+=compJ(s);if(o.t==='fh')nfh++}
+  return {ini:b.min||0,suma,comp,nfh,resta:nfh*fhMin(),total:(b.min||0)+suma+comp-nfh*fhMin(),fecha:b.fecha};
+}
+/* ---------- FCL: festivos trabajados (no caducan; los domingos no cuentan) ---------- */
+function fclSaldo(){
+  const c=S.cfg.fcl||{n:0,fecha:''},hoy=todayISO();let gan=0,prev=0,uso=0;
+  for(const f of Object.keys(FEST)){
+    if(c.fecha&&f<c.fecha)continue;
+    if(D(f).getUTCDay()===0||!WORK.has(eff(f)))continue;
+    if(f<=hoy)gan++;else if(f.slice(0,4)===hoy.slice(0,4))prev++;
+  }
+  for(const [d,o] of Object.entries(S.dias))if(o.t==='fcl'&&(!c.fecha||d>=c.fecha))uso++;
+  return {ini:c.n||0,gan,prev,uso,total:(c.n||0)+gan-uso,fecha:c.fecha};
 }
 const jResumen=j=>[j.hora,j.juz,j.sala&&'sala '+j.sala].filter(Boolean).join(' · ')||'Sin datos';
 
@@ -610,14 +671,16 @@ function proximosJuicios(dias){
 function renderHero(){
   const h=$('hero'),hoy=todayISO(),ayer=add(hoy,-1),ahora=nowHM();
   let cls='',kick='',big='',sub='';
-  if(ahora<S.cfg.fin&&worked(ayer)){
+  if(P().cruza&&ahora<S.cfg.fin&&worked(ayer)){
     cls='w';kick='De turno';big='Hasta las '+S.cfg.fin;
     const nx=siguienteCambio(hoy);
     sub=worked(hoy)?'Esta noche vuelves a las '+S.cfg.ini+'.'+(nx?' Libras desde el '+fLargo(nx)+'.':''):'Al salir empiezas a librar.'+(nx?' Vuelves el '+fLargo(nx)+'.':'');
   }else if(worked(hoy)){
-    cls='w';kick='Hoy';big='Esta noche trabajas · '+S.cfg.ini+' – '+S.cfg.fin;
+    const cr=P().cruza,w=W();cls='w';kick='Hoy';
+    big=cr?'Esta noche trabajas · '+S.cfg.ini+' – '+S.cfg.fin:ahora>=S.cfg.fin?'Turno terminado · '+S.cfg.ini+' – '+S.cfg.fin:'Hoy trabajas · '+S.cfg.ini+' – '+S.cfg.fin;
+    if(!cr&&ahora>=S.cfg.ini&&ahora<S.cfg.fin){kick='De turno';big='Hasta las '+S.cfg.fin}
     const nx=siguienteCambio(hoy),quedan=nx?diff(nx,hoy):0;
-    sub=quedan===1?'Es la última noche del bloque. Libras desde el '+fLargo(nx)+'.':'Te quedan '+quedan+' noches de este bloque. Libras desde el '+fLargo(nx)+'.';
+    sub=quedan===1?'Es '+w.el+' '+w.ult+' '+w.u+' del bloque. Libras desde el '+fLargo(nx)+'.':'Te quedan '+quedan+' '+w.U+' de este bloque. Libras desde el '+fLargo(nx)+'.';
   }else{
     const t=eff(hoy);cls=t==='lar'?'lar':'';kick='Hoy';
     big=TIPOS[t]&&TIPOS[t].lic?'Hoy: '+etiqueta(t):'Hoy libras';
@@ -639,17 +702,20 @@ function renderHero(){
     const pb=ASIG[t].bk.filter(b=>b.kind==='b'&&b.y<+y).reduce((n,b)=>n+b.rem,0);if(pb)parts.push('+'+pb+' por baja');
     const nada=i==null&&!tot;
     return `<div class="pill"><span><i style="background:var(--${CUPOS[t].c})"></i>${CUPOS[t].lab} ${y}</span><b>${nada?'—':tot}</b><small>${nada?'toca para fijar':parts.join('<br>')}</small></div>`};
-  const bHtml=`<div class="pills" id="heroPills">
-    <div class="pill"><span><i style="background:var(--fh)"></i>Bolsa</span><b>${esc(hc)}</b><small>${nfh} FH</small></div>${pc('ld')}${pc('lar')}</div>`;
+  let fclPill='';if(P().fcl){const f=fclSaldo();fclPill=`<div class="pill"><span><i style="background:var(--fcl)"></i>FCL</span><b>${f.total}</b><small>${f.prev?'+'+f.prev+' previstas':'no caducan'}</small></div>`}
+  const bHtml=`<div class="pills" id="heroPills"${P().fcl?' style="grid-template-columns:1fr 1fr"':''}>
+    <div class="pill"><span><i style="background:var(--fh)"></i>Bolsa</span><b>${esc(hc)}</b><small>${nfh} FH</small></div>${pc('ld')}${pc('lar')}${fclPill}</div>`;
   h.className=cls;h.innerHTML=`<div class="kick">${esc(kick)}</div><div class="big">${esc(big)}</div><div class="sub">${esc(sub)}</div>${bHtml}${jHtml}`;
 }
 $('hero').onclick=e=>{const j=e.target.closest('.jui');if(j){openDay(j.dataset.d);return}
   if(e.target.closest('.pills')){rModo='mes';show('vRes')}};
 
 /* ---------- Leyenda ---------- */
-$('legend').innerHTML=[['w','Trabajo'],['f','Libre'],['lar','LAR'],['ld','LD'],['lef','LEF'],['lnj','LJN'],['lex','LEX'],['fh','FH'],['b','Baja'],['j','Juicio']]
-  .map(([c,l])=>`<span><i class="sw" style="background:${COLOR[c]}"></i>${l}</span>`).join('')+
-  '<span><i class="sw" style="background:linear-gradient(180deg,var(--w) 50%,var(--j) 50%)"></i>Juicio + noche</span><span><i class="dot fe"></i>Festivo</span><span><i class="sw nota-sw"></i>Nota</span>';
+function renderLegend(){
+  const items=[['w','Trabajo'],['f','Libre'],['lar','LAR'],['ld','LD'],['lef','LEF'],...(P().ljn?[['lnj','LJN']]:[]),['lex','LEX'],['fh','FH'],...(P().fcl?[['fcl','FCL']]:[]),['b','Baja'],['j','Juicio']];
+  $('legend').innerHTML=items.map(([c,l])=>`<span><i class="sw" style="background:${COLOR[c]}"></i>${l}</span>`).join('')+
+  '<span><i class="sw" style="background:linear-gradient(180deg,var(--w) 50%,var(--j) 50%)"></i>Juicio + '+(P().cruza?'noche':'turno')+'</span><span><i class="dot fe"></i>Festivo</span><span><i class="sw nota-sw"></i>Nota</span>';
+}
 
 /* ---------- Vista mensual ---------- */
 let vY,vM; // año y mes visibles (mes 0-11)
@@ -684,7 +750,7 @@ function renderMes(){
     if(o.n)parts.push('📝 '+o.n);
     if(parts.length)ev.push(`<div class="ev" data-d="${s}"><span class="d">${fCorto(s)}</span><span>${parts.map(esc).join('<br>')}</span></div>`);
   }
-  $('mEvents').innerHTML=`<div class="mut small" style="margin-bottom:4px">${trab} noches de trabajo este mes · ${hfmt(trab*minsTurno())}</div>`+(ev.join('')||'<div class="mut small">Sin cambios ni notas este mes.</div>');
+  $('mEvents').innerHTML=`<div class="mut small" style="margin-bottom:4px">${trab} ${W().U} de trabajo este mes · ${hfmt(trab*minsTurno())}</div>`+(ev.join('')||'<div class="mut small">Sin cambios ni notas este mes.</div>');
 }
 $('dows').innerHTML=['L','M','X','J','V','S','D'].map(d=>`<div class="dow">${d}</div>`).join('');
 $('prevM').onclick=()=>{vM--;if(vM<0){vM=11;vY--}renderHero();renderMes()};
@@ -723,30 +789,52 @@ function renderRes(){
   const [a,b]=rango();let noches=0,extra=0,fest=0,nj=0;const lic={};LICS.forEach(k=>lic[k]=0);
   for(let s=a;s<b;s=add(s,1)){
     const t=eff(s),o=S.dias[s]||{};
-    if(WORK.has(t)){noches++;if(FEST[s]||FEST[add(s,1)])fest++}
+    if(WORK.has(t)){noches++;if(FEST[s]||(P().cruza&&FEST[add(s,1)]))fest++}
     if(t in lic)lic[t]++;
     extra+=prolMin(s);nj+=(o.j||[]).length;
   }
   const horas=noches*minsTurno()+extra;
-  const st=[[noches,'Noches trabajadas','w'],[hfmt(horas),'Horas totales (con prolongación)'],[extra?hmin(extra):'0','Prolongación'],[fest,'Noches que tocan festivo'],
-    [nj,'Juicios','j'],...LICS.map(k=>[lic[k],etiqueta(k),TIPOS[k].c])];
+  const cr=P().cruza,st=[[noches,cr?'Noches trabajadas':'Días trabajados','w'],[hfmt(horas),'Horas totales (con prolongación)'],[extra?hmin(extra):'0','Prolongación'],[fest,cr?'Noches que tocan festivo':'Festivos trabajados'],
+    [nj,'Juicios','j'],...licsAct().map(k=>[lic[k],etiqueta(k),TIPOS[k].c])];
   $('stats').innerHTML=st.map(([v,l,c])=>`<div class="stat">${c?`<i style="background:${COLOR[c]}"></i>`:''}<b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('');
-  renderBolsa();renderLD();
+  renderBolsa();renderFcl();renderLD();
   const pj=proximosJuicios(0);
   $('proxJuicios').innerHTML=pj.length?pj.map(([s,j])=>`<div class="ev" data-d="${s}"><span class="d">${fCorto(s)}</span><span>${esc(jResumen(j))}${j.ag?'<br><span class="mut small">'+esc(j.ag)+'</span>':''}</span></div>`).join(''):'<div class="mut small">No tienes juicios apuntados.</div>';
 }
 function renderBolsa(){
   const b=bolsaTotal();$('bolsaTotal').textContent=hmin(b.total);
   const fhTxt=b.nfh?' − '+b.nfh+' FH: '+hmin(b.resta):'';
-  $('bolsaDet').textContent=b.fecha?'Saldo a '+fCorto(b.fecha)+': '+hmin(b.ini)+' + prolongaciones: '+hmin(b.suma)+fhTxt:'Introduce tu saldo actual para empezar. Mientras, se suman las prolongaciones'+(b.nfh?' y se restan las FH':'')+' apuntadas.';
+  $('bolsaDet').textContent=b.fecha?'Saldo a '+fCorto(b.fecha)+': '+hmin(b.ini)+' + prolongaciones: '+hmin(b.suma)+(b.comp?' + juicios: '+hmin(b.comp):'')+fhTxt:'Introduce tu saldo actual para empezar. Mientras, se suman las prolongaciones'+(b.nfh?' y se restan las FH':'')+' apuntadas.';
   if(document.activeElement!==$('bH')&&document.activeElement!==$('bM')){$('bH').value=b.ini?Math.floor(b.ini/60):'';$('bM').value=b.ini?b.ini%60:''}
   if(!$('bF').value)$('bF').value=b.fecha||todayISO();
-  const ult=Object.keys(S.dias).filter(s=>(prolMin(s)||S.dias[s].t==='fh')&&(!b.fecha||s>=b.fecha)).sort().reverse().slice(0,10);
+  const ult=Object.keys(S.dias).filter(s=>(prolMin(s)||compJ(s)||S.dias[s].t==='fh')&&(!b.fecha||s>=b.fecha)).sort().reverse().slice(0,10);
   $('bolsaUlt').innerHTML=ult.length?'<div class="mut small">Últimos movimientos de la bolsa</div>'+ult.map(s=>{const o=S.dias[s],l=[];
     if(o.t==='fh')l.push(`<span style="color:var(--bad)">−${esc(hmin(fhMin()))} · FH</span>`);
+    if(compJ(s))l.push(`<span style="color:var(--ok)">+${esc(hmin(compJ(s)))}</span> · compensación de juicio`);
     if(prolMin(s))l.push(`<span style="color:var(--ok)">+${esc(hmin(prolBolsa(s)))}</span>${prolFactor(s)!==1?' · '+esc(hmin(prolMin(s)))+' '+esc(prolTxtFactor(s)):''}${o.pf?' · salida '+esc(o.pf):''}${(o.fo||[]).length?' · 📷':''}`);
     return `<div class="ev" data-d="${s}"><span class="d">${fCorto(s)}</span><span>${l.join('<br>')}</span></div>`}).join(''):'';
 }
+function renderFcl(){
+  const box=$('fclCard');if(!P().fcl){box.innerHTML='';return}
+  if(box.contains(document.activeElement)&&document.activeElement.tagName==='INPUT')return;
+  const f=fclSaldo(),usados=Object.keys(S.dias).filter(k=>S.dias[k].t==='fcl'&&(!f.fecha||k>=f.fecha)).sort();
+  box.innerHTML=`<div class="card"><h2><span style="color:var(--fcl)">■</span> FCL</h2>
+    <div class="bolsa">${f.total}</div>
+    <div class="mut small" style="line-height:1.6">${f.ini} de saldo inicial + ${f.gan} ganada${f.gan===1?'':'s'} por festivos trabajados − ${f.uso} canjeada${f.uso===1?'':'s'}${f.prev?'<br>'+f.prev+' más previstas este año por festivos que te toca trabajar':''}<br>No caducan. Los festivos en domingo no cuentan.</div>
+    <label>FCL que tenías, a una fecha</label>
+    <div class="row"><input type="number" id="fclN" min="0" inputmode="numeric" placeholder="0" value="${f.ini||''}"><input type="date" id="fclF" value="${f.fecha||todayISO()}"></div>
+    <p class="mut small" style="margin:6px 0 0">Desde ese día (incluido) cada festivo trabajado suma y cada FCL canjeada resta sola.</p>
+    <button class="pri" id="fclSave" type="button" style="width:100%;margin-top:10px">Guardar saldo</button>
+    ${usados.length?`<div class="chips" style="margin-top:10px">${usados.map(k=>`<button type="button" class="chip cupoDia" data-d="${k}">${fCorto(k)}${k.slice(0,4)!==String(rY)?' '+k.slice(0,4):''}</button>`).join('')}</div>`:''}</div>`;
+}
+$('fclCard').onclick=e=>{
+  const d=e.target.closest('.cupoDia');if(d){openDay(d.dataset.d);return}
+  if(e.target.id!=='fclSave')return;
+  const n=parseInt($('fclN').value)||0,f=$('fclF').value;
+  if(n<0){toast('Pon un número válido',1);return}
+  if(!f){toast('Pon la fecha del saldo',1);return}
+  S.cfg.fcl={n,fecha:f};save();renderAll();toast('Saldo de FCL guardado');
+};
 function renderLD(){
   const y=String(rY),hoy=todayISO(),cy=+hoy.slice(0,4),RED=t=>`<span style="color:var(--bad)">${t}</span>`;
   $('cupos').innerHTML=Object.keys(CUPOS).map(t=>{
@@ -825,7 +913,7 @@ function buildICS(meses){
     if(WORK.has(t)){
       const d2=(cruza?add(s,1):s).replace(/-/g,''),fr=o.pf&&prolCalc(o.pf)?o.pf.replace(':','')+'00':fn;
       ev('turno-'+d,['DTSTART;TZID=Europe/Madrid:'+d+'T'+ini,'DTEND;TZID=Europe/Madrid:'+d2+'T'+fr,
-        'SUMMARY:Turno de noche',...(o.n?['DESCRIPTION:'+icsTxt(o.n)]:[]),'TRANSP:OPAQUE']);
+        'SUMMARY:Turno de '+P().lab.toLowerCase(),...(o.n?['DESCRIPTION:'+icsTxt(o.n)]:[]),'TRANSP:OPAQUE']);
     }else if(TIPOS[t]&&TIPOS[t].lic){
       let e=s;while(add(e,1)<fin&&eff(add(e,1))===t&&!juicios(add(e,1)).length)e=add(e,1);
       ev(t+'-'+d,['DTSTART;VALUE=DATE:'+d,'DTEND;VALUE=DATE:'+add(e,1).replace(/-/g,''),'SUMMARY:'+icsTxt(etiqueta(t)),'TRANSP:TRANSPARENT']);
@@ -847,8 +935,8 @@ function bloques(a,b,fn){const out=[];let ini=null;for(let s=a;s<=b;s=add(s,1)){
 function textoMes(y,m){
   const a=y+'-'+p2(m+1)+'-01',b=add(finMes(y,m),-1);
   const r=x=>x[0]===x[1]?fNum(x[0]):fNum(x[0])+' al '+fNum(x[1]);
-  const lines=['🗓️ Mi cuadrante de '+MESES[m]+' '+y,'','🌙 Trabajo (noches '+S.cfg.ini+'–'+S.cfg.fin+'): '+(bloques(a,b,worked).map(r).join(', ')||'—')];
-  for(const k of LICS){const bl=bloques(a,b,s=>eff(s)===k);if(bl.length)lines.push((k==='lar'?'🏖️ ':'• ')+etiqueta(k)+': '+bl.map(r).join(', '))}
+  const lines=['🗓️ Mi cuadrante de '+MESES[m]+' '+y,'',(P().cruza?'🌙':'☀️')+' Trabajo ('+(P().cruza?'noches ':'')+S.cfg.ini+'–'+S.cfg.fin+'): '+(bloques(a,b,worked).map(r).join(', ')||'—')];
+  for(const k of licsAct()){const bl=bloques(a,b,s=>eff(s)===k);if(bl.length)lines.push((k==='lar'?'🏖️ ':'• ')+etiqueta(k)+': '+bl.map(r).join(', '))}
   const lib=bloques(a,b,s=>{const t=eff(s);return t==='libre0'||t==='libre'});lines.push('🏠 Libre: '+(lib.map(r).join(', ')||'—'));
   return lines.join('\n');
 }
@@ -864,11 +952,11 @@ let dSel=null,dTipo='',dJ=[],dPm=0,dFo=[];
 function openDay(s){
   dSel=s;const o=S.dias[s]||{};dTipo=o.t||'';dJ=JSON.parse(JSON.stringify(o.j||[]));
   $('dTitle').textContent=cap(fLargo(s));
-  $('dSub').textContent='Según cuadrante: '+(base(s)==='trab0'?'trabajo (noche '+fNum(s)+' → '+fNum(add(s,1))+')':'libre')+(FEST[s]?' · Festivo: '+FEST[s]:'');
+  $('dSub').textContent='Según cuadrante: '+(base(s)==='trab0'?(P().cruza?'trabajo (noche '+fNum(s)+' → '+fNum(add(s,1))+')':'trabajo ('+S.cfg.ini+'–'+S.cfg.fin+')'):'libre')+(FEST[s]?' · Festivo: '+FEST[s]:'');
   if(dTipo==='trab'&&base(s)==='trab0'||dTipo==='libre'&&base(s)==='libre0')dTipo='';
-  const opts=Object.entries(TIPOS).map(([k,v])=>[k,etiqueta(k),v.c]);
+  const opts=Object.entries(TIPOS).filter(([k,v])=>!v.lic||licsAct().includes(k)||k===dTipo).map(([k,v])=>[k,etiqueta(k),v.c]);
   $('dTipos').innerHTML=opts.map(([k,l,c])=>`<button type="button" class="chip${k===dTipo?' on':''}" data-t="${k}">${c&&c!=='f'?`<i class="sw" style="background:${COLOR[c]}"></i>`:''}${esc(l)}</button>`).join('');
-  $('dFinReal').value=o.pf||'';dPm=o.pf?0:(o.pm||0);dFo=JSON.parse(JSON.stringify(o.fo||[]));$('dFinDia').textContent=fNum(add(s,1));$('dNota').value=o.n||'';$('dHasta').value='';$('dHasta').min=s;
+  $('dFinReal').value=o.pf||'';dPm=o.pf?0:(o.pm||0);dFo=JSON.parse(JSON.stringify(o.fo||[]));$('lFinReal').textContent=P().cruza?'Hora real de salida (mañana del '+fNum(add(s,1))+')':'Hora real de salida (hoy '+fNum(s)+')';$('dNota').value=o.n||'';$('dHasta').value='';$('dHasta').min=s;
   const vals=f=>[...new Set(Object.values(S.dias).flatMap(x=>f(x)).filter(Boolean))].map(v=>`<option value="${esc(v)}">`).join('');
   $('dlJuz').innerHTML=vals(x=>(x.j||[]).map(j=>j.juz));
   $('dlAg').innerHTML=vals(x=>(x.j||[]).map(j=>j.ag));
@@ -894,14 +982,17 @@ function syncDay(){
   $('dHastaBox').style.display=dTipo?'block':'none';
   $('dFhInfo').style.display=dTipo==='fh'?'block':'none';
   $('dLdInfo').style.display=dTipo in CUPOS?'block':'none';
+  $('dFclInfo').style.display=dTipo==='fcl'?'block':'none';
+  if(dTipo==='fcl'){const f=fclSaldo(),ya=S.dias[dSel]&&S.dias[dSel].t==='fcl',q=f.total-(ya?0:1);
+    $('dFclInfo').innerHTML=(q>=0?`Canjea 1 FCL. Te quedarán <b>${q}</b>.`:`<span style="color:var(--bad)">No te quedan FCL para este día.</span>`)+(base(dSel)!=='trab0'?' Ojo: según el cuadrante este día libras.':'')+' Si aplicas un rango, solo se marcan '+(P().cruza?'las noches':'los días')+' de trabajo.'}
   if(dTipo in CUPOS){const C=CUPOS[dTipo],A=asignar(dTipo,{[dSel]:true}),b=A.byDay[dSel];
     $('dLdInfo').innerHTML=(b?`Se descuenta de las ${C.lab} de <b>${b.y}</b>${b.kind==='b'?' (pendientes por baja)':b.y<+dSel.slice(0,4)?' (pendientes, hasta el '+fNum(b.end)+')':''}. Te quedarán <b>${disponibleEn(dTipo,dSel,A)}</b> disponibles.`
       :`<span style="color:var(--bad)">No te quedan ${C.lab} para este día.</span>${cupoIni(dTipo,dSel.slice(0,4))==null?' Pon tus días de '+C.lab+' en Resumen.':''}`)
-      +' Si aplicas un rango, solo se marcan las noches de trabajo.'}
-  if(dTipo==='fh')$('dFhInfo').textContent='Resta '+hmin(fhMin())+' de la bolsa de horas'+(base(dSel)!=='trab0'?'. Ojo: según el cuadrante este día libras.':'.')+' Si aplicas un rango, solo se marcan las noches de trabajo.';
+      +' Si aplicas un rango, solo se marcan '+(P().cruza?'las noches':'los días')+' de trabajo.'}
+  if(dTipo==='fh')$('dFhInfo').textContent='Resta '+hmin(fhMin())+' de la bolsa de horas'+(base(dSel)!=='trab0'?'. Ojo: según el cuadrante este día libras.':'.')+' Si aplicas un rango, solo se marcan '+(P().cruza?'las noches':'los días')+' de trabajo.';
 }
 function renderLJN(){
-  const box=$('dLjn');if(!dJ.length){box.innerHTML='';return}
+  const box=$('dLjn');if(!dJ.length||!P().ljn){box.innerHTML='';return}
   const prev=add(dSel,-1),t=eff(prev);
   box.innerHTML=t==='lnj'?`<div class="calc">La noche del ${fNum(prev)} ya está marcada como <b>LJN</b>.</div>`
     :worked(prev)?`<button type="button" class="sm" id="ljnBtn" style="margin-top:10px">Librar la noche anterior (${fNum(prev)}) con LJN</button>`:'';
@@ -917,15 +1008,17 @@ function renderJ(){
       <div><label>Hora</label><input data-k="hora" type="time" value="${esc(j.hora||'')}"></div></div>
     <label>Agentes</label><input data-k="ag" list="dlAg" value="${esc(j.ag||'')}" placeholder="Indicativos o nombres">
     <label>Nº de diligencias / procedimiento</label><input data-k="dil" value="${esc(j.dil||'')}" placeholder="Opcional">
+    <label class="chk"><input type="checkbox" data-k="comp" ${j.comp?'checked':''}><span>Fuera de mi horario de trabajo: suma ${esc(hmin(P().comp))} a la bolsa el día del juicio</span></label>
     <label>Diligencias en PDF</label>
     <div>${(j.docs||[]).map((d,k)=>`<div class="doc" data-k="${k}"><span>📄</span><span class="nm">${esc(d.name)} <span class="mut small">${kb(d.size||0)}</span></span>
       <button type="button" class="sm dVer">Ver</button><button type="button" class="sm dShare">Enviar</button><button type="button" class="sm dan dQuitar">✕</button></div>`).join('')||'<div class="mut small">Sin documentos.</div>'}</div>
     <button type="button" class="sm jAddPdf" style="margin-top:8px">📎 Adjuntar PDF</button>
   </div>`).join(''):'<div class="mut small" style="margin-top:6px">Sin juicio este día.</div>';
 }
-$('addJuicio').onclick=()=>{dJ.push({juz:'',sala:'',hora:'',ag:'',dil:'',docs:[]});renderJ();
+$('addJuicio').onclick=()=>{dJ.push({juz:'',sala:'',hora:'',ag:'',dil:'',docs:[],comp:compAuto(dSel)});renderJ();
   const c=$('dJuicios').lastElementChild;c&&c.scrollIntoView({behavior:'smooth',block:'nearest'})};
-$('dJuicios').addEventListener('input',e=>{const k=e.target.dataset.k,c=e.target.closest('.jcard');if(k&&c)dJ[+c.dataset.i][k]=e.target.value});
+{const h=e=>{const k=e.target.dataset.k,c=e.target.closest('.jcard');if(k&&c)dJ[+c.dataset.i][k]=e.target.type==='checkbox'?e.target.checked:e.target.value};
+$('dJuicios').addEventListener('input',h);$('dJuicios').addEventListener('change',h)}
 let pdfDestino=null;
 $('dJuicios').onclick=async e=>{
   const c=e.target.closest('.jcard');if(!c)return;const i=+c.dataset.i,j=dJ[i];
@@ -982,7 +1075,7 @@ $('pdfFile').onchange=async e=>{
 };
 function renderProl(){
   const f=$('dFinReal').value,c=$('dCalc');
-  if(f){const m=prolCalc(f),k=dSel?prolFactor(dSel):1;c.innerHTML=m?`Prolongación: <b>${esc(hmin(m))}</b> (salida oficial ${esc(S.cfg.fin)}). `+(k===1?'Se suma a la bolsa.':`Suma <b>${esc(hmin(Math.round(m*k)))}</b> a la bolsa (${k===2?'×2, salida en día normal':'×2 h 15 min, salida en domingo o festivo'}).`):`Has salido a tu hora o antes (${esc(S.cfg.fin)}): no hay prolongación.`}
+  if(f){const m=prolCalc(f),k=dSel?prolFactor(dSel):1;c.innerHTML=m?`Prolongación: <b>${esc(hmin(m))}</b> (salida oficial ${esc(S.cfg.fin)}). `+(k===1?'Se suma a la bolsa.':`Suma <b>${esc(hmin(Math.round(m*k)))}</b> a la bolsa (${prolFes(dSel)?'salida en domingo o festivo':'salida en día normal'}: cada hora vale ${esc(hmin(Math.round(60*k)))}).`):`Has salido a tu hora o antes (${esc(S.cfg.fin)}): no hay prolongación.`}
   else c.innerHTML=dPm?`Prolongación apuntada antes: <b>${esc(hmin(dPm))}</b>. Pon la hora real de salida para recalcularla.`:'Sin prolongación. Pon la hora a la que saliste de verdad y la app calcula el tiempo.';
 }
 $('dFinReal').addEventListener('input',renderProl);$('dFinReal').addEventListener('change',renderProl);
@@ -1046,11 +1139,14 @@ function guardarDia(){
     if(h&&h>dSel)for(let x=add(dSel,1);x<=h;x=add(x,1))if(base(x)==='trab0')ex[x]=true;
     const A=asignar(dTipo,ex),faltan=Object.keys(ex).filter(k=>!A.byDay[k]).length;
     if(faltan&&!confirm('No te quedan '+C.lab+' para '+faltan+' de esos días. ¿Guardar igualmente?'))return false}
+  if(dTipo==='fcl'){const h=$('dHasta').value;let n=(S.dias[dSel]&&S.dias[dSel].t==='fcl')?0:1;
+    if(h&&h>dSel)for(let x=add(dSel,1);x<=h;x=add(x,1))if(base(x)==='trab0'&&!(S.dias[x]&&S.dias[x].t==='fcl'))n++;
+    if(fclSaldo().total-n<0&&!confirm('No te quedan FCL para '+n+' día'+(n>1?'s':'')+'. ¿Guardar igualmente?'))return false}
   if(pf&&!prolCalc(pf)&&!confirm('Esa hora no supera tu salida oficial ('+S.cfg.fin+'), así que no suma prolongación. ¿Guardar igualmente?'))return false;
   setDia(dSel,{t:dTipo,pf,pm:pf?0:dPm,n,j:dJ,fo:dFo});
   const h=$('dHasta').value;let extraDias=0;
   if(dTipo&&h&&h>dSel){for(let s=add(dSel,1);s<=h&&extraDias<366;s=add(s,1)){
-    if((dTipo==='fh'||dTipo in CUPOS)&&base(s)!=='trab0')continue; // FH, LD y LAR solo en noches de trabajo
+    if((dTipo==='fh'||dTipo==='fcl'||dTipo in CUPOS)&&base(s)!=='trab0')continue; // FH, FCL, LD y LAR solo en días de trabajo
     const o=S.dias[s]||{};setDia(s,Object.assign({},o,{t:dTipo}));extraDias++}}
   save();return extraDias;
 }
@@ -1073,7 +1169,7 @@ function renderAju(){
   const cambios=S.cfg.tramos.map((t,i)=>[t,i]).filter(([t])=>t.desde).sort((a,b)=>a[0].desde.localeCompare(b[0].desde));
   $('tramos').innerHTML=cambios.length?'<div class="mut small">Cambios programados</div>'+cambios.map(([t,i])=>{
     const ult=add(t.desde,-1),lib=diff(t.ancla,t.desde);
-    return `<div class="ev" style="cursor:default"><span class="d">${t.desde.slice(0,4)}</span><span style="flex:1">Última noche: <b>${fNum(ult)}</b>${lib>0?' · libras '+(lib===1?'el '+fNum(t.desde):'del '+fNum(t.desde)+' al '+fNum(add(t.ancla,-1))):''} · nueva cadencia desde el <b>${fNum(t.ancla)}</b></span><button class="sm dan fit tDel" data-i="${i}" type="button">✕</button></div>`}).join(''):'<div class="mut small">No hay cambios programados.</div>';
+    return `<div class="ev" style="cursor:default"><span class="d">${t.desde.slice(0,4)}</span><span style="flex:1">${cap(W().ult)} ${W().u}: <b>${fNum(ult)}</b>${lib>0?' · libras '+(lib===1?'el '+fNum(t.desde):'del '+fNum(t.desde)+' al '+fNum(add(t.ancla,-1))):''} · nueva cadencia desde el <b>${fNum(t.ancla)}</b></span><button class="sm dan fit tDel" data-i="${i}" type="button">✕</button></div>`}).join(''):'<div class="mut small">No hay cambios programados.</div>';
   $('cFest').value=S.cfg.festivos.map(([f,n])=>f+' '+n).join('\n');
   renderEspacio();
 }
@@ -1084,11 +1180,12 @@ $('tramos').onclick=e=>{if(!e.target.classList.contains('tDel'))return;const t=S
 function cuTramos(){const u=$('cuUlt').value,p=$('cuPrim').value;return u&&p&&p>u?[...S.cfg.tramos.filter(t=>!t.desde||t.desde<=u),{desde:add(u,1),ancla:p}]:null}
 function cuRender(){
   const u=$('cuUlt').value,p=$('cuPrim').value,txt=$('cuTxt'),pv=$('cuPrev');
-  if(!u){txt.textContent='Elige primero la última noche de trabajo con la cadencia actual.';pv.innerHTML='';return}
-  let aviso=base(u)!=='trab0'?'<br><span style="color:var(--bad)">Ojo: con la cadencia actual el '+fNum(u)+' no es noche de trabajo.</span>':'';
-  if(!p||p<=u){txt.innerHTML='Elige la primera noche de la cadencia nueva (después del '+fNum(u)+').'+aviso;pv.innerHTML='';return}
+  const w=W();
+  if(!u){txt.textContent='Elige primero '+w.el+' '+w.ult+' '+w.u+' de trabajo con la cadencia actual.';pv.innerHTML='';return}
+  let aviso=base(u)!=='trab0'?'<br><span style="color:var(--bad)">Ojo: con la cadencia actual el '+fNum(u)+' no es '+w.u+' de trabajo.</span>':'';
+  if(!p||p<=u){txt.innerHTML='Elige '+w.el+' '+w.prim+' '+w.u+' de la cadencia nueva (después del '+fNum(u)+').'+aviso;pv.innerHTML='';return}
   const lib=diff(p,u)-1;
-  txt.innerHTML=`Trabajas hasta la noche del <b>${fNum(u)}</b>, ${lib>0?'libras '+lib+' día'+(lib>1?'s':'')+' y ':''}vuelves el <b>${fLargo(p)}</b>. Desde ahí sigue el ciclo ${S.cfg.trab}×${S.cfg.lib}.`+aviso;
+  txt.innerHTML=`Trabajas hasta ${P().cruza?'la noche':'el día'} del <b>${fNum(u)}</b>, ${lib>0?'libras '+lib+' día'+(lib>1?'s':'')+' y ':''}vuelves el <b>${fLargo(p)}</b>. Desde ahí sigue el ciclo ${S.cfg.trab}×${S.cfg.lib}.`+aviso;
   const tr=cuTramos(),ini=add(u,-((dow(u)+6)%7)-7);let html='';
   for(let w=0;w<5;w++){let cells='';for(let d=0;d<7;d++){const s=add(ini,w*7+d),c=base(s,tr)==='trab0'?'w':'f';
     cells+=`<span class="md c-${c}" style="font-size:11px;padding:4px 0;${s===u||s===p?'outline:1.5px solid #fff':''}">${+s.slice(8)}</span>`}
@@ -1110,12 +1207,13 @@ $('cuSave').onclick=()=>{
 };
 $('saveCfg').onclick=()=>{
   if(!$('cAncla').value){toast('Pon la fecha del ciclo inicial',1);return}
+  if(!P().cruza&&dow($('cAncla').value)!==1&&!confirm('El ciclo de mañana y tarde empieza siempre en lunes y esa fecha no lo es. ¿Guardar igualmente?'))return;
   {const t0=S.cfg.tramos.find(t=>!t.desde);if(t0)t0.ancla=$('cAncla').value;else S.cfg.tramos.unshift({desde:'',ancla:$('cAncla').value})}
-  S.cfg.ini=$('cIni').value||'21:45';S.cfg.fin=$('cFin').value||'06:15';
+  S.cfg.ini=$('cIni').value||P().ini;S.cfg.fin=$('cFin').value||P().fin;
   {const f=parseFloat(String($('cFh').value).replace(',','.'));S.cfg.fhMin=isNaN(f)?510:Math.round(f*60)}
   {const rd=(v,def)=>{const m=String(v).match(/^(\d{1,2})\/(\d{1,2})$/);return m&&+m[2]>=1&&+m[2]<=12&&+m[1]>=1&&+m[1]<=31?p2(m[2])+'-'+p2(m[1]):def};
    S.cfg.cad={ld:rd($('cCadLd').value,'01-15'),lar:rd($('cCadLar').value,'02-15')}}
-  S.cfg.trab=Math.max(1,parseInt($('cTrab').value)||7);S.cfg.lib=Math.max(1,parseInt($('cLib').value)||7);
+  S.cfg.trab=Math.max(1,parseInt($('cTrab').value)||P().trab);S.cfg.lib=Math.max(1,parseInt($('cLib').value)||P().lib);
   S.cfg.festivos=$('cFest').value.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const m=l.match(/^(\d{4}-\d{2}-\d{2})\s*(.*)$/);return m?[m[1],m[2]||'Festivo']:null}).filter(Boolean).sort((a,b)=>a[0].localeCompare(b[0]));
   rebuildFest();save();renderAll();toast('Ajustes guardados');
 };
@@ -1136,7 +1234,54 @@ $('bkFile').onchange=async e=>{
   catch(err){toast('Ese archivo no es una copia válida',1)}
 };
 $('resetAll').onclick=()=>{if(!confirm('Se borrarán licencias, juicios, prolongaciones (con sus PDF y fotos), la bolsa de horas, las LD y LAR, notas y ajustes. ¿Seguro?'))return;
-  S={cfg:JSON.parse(JSON.stringify(DEFAULT_CFG)),dias:{}};rebuildFest();save();limpiarHuerfanos();renderAll();toast('Datos borrados')};
+  S={cfg:JSON.parse(JSON.stringify(DEFAULT_CFG)),dias:{}};S.cfg.tramos=[];rebuildFest();save();limpiarHuerfanos();renderAll();toast('Datos borrados');abrirTurno(true)};
+
+/* ---------- Textos según el turno ---------- */
+function aplicarTextos(){
+  const p=P(),cr=p.cruza,w=W();
+  $('mAyuda').textContent=(cr?'Cada día marca la noche que empieza esa tarde. ':'')+'Toca un día para marcar licencias, juicios, cambios, prolongaciones o notas.';
+  $('lAncla').textContent=cr?'Ciclo inicial: una noche que fue la primera de un bloque de trabajo':'Ciclo inicial: el lunes en que empiezas la semana completa (7 días y el lunes siguiente)';
+  $('lFin').textContent=cr?'Salida (día siguiente)':'Salida';
+  $('lTrab').textContent=cr?'Noches trabajadas':'Días trabajados';
+  $('turnoNom').textContent=p.lab;
+  $('cuAyuda').textContent='Pon '+w.el+' '+w.ult+' '+w.u+' que trabajas con la cadencia de ahora y '+w.el+' '+w.prim+' '+w.u+' que trabajas con la nueva. Los días de en medio quedan libres.';
+  $('lCuUlt').textContent=cap(w.ult)+' '+w.u+' de trabajo con la cadencia actual';
+  $('lCuPrim').textContent=cap(w.prim)+' '+w.u+' de trabajo con la cadencia nueva';
+}
+/* ---------- Elegir turno (primer arranque y Ajustes) ---------- */
+let tuTurno=null,tuPrimera=false;
+function abrirTurno(primera){
+  tuPrimera=!!primera;tuTurno=null;
+  $('tuClose').style.display=primera?'none':'';$('tuBox').style.display='none';$('tuDate').value='';
+  $('tuAyuda').textContent=primera?'Elige tu turno para preparar el cuadrante. Después podrás cambiarlo en Ajustes.':'Al cambiar de turno se ajustan horario y ciclo, y se borran los cambios de cadencia programados. Tus licencias, juicios y notas se mantienen.';
+  $('tuOpts').innerHTML=Object.entries(PERFILES).map(([k,p])=>`<button type="button" class="opt" data-k="${k}"><b>${p.lab}</b><span>${p.desc}</span></button>`).join('');
+  $('turnoModal').classList.add('on');
+}
+const tuAncla=()=>{const d=$('tuDate').value;if(!d)return null;return(!PERFILES[tuTurno].cruza&&$('tuTipo').value==='solo')?add(d,-7):d};
+function tuRender(){
+  const p=PERFILES[tuTurno],d=$('tuDate').value,t=$('tuTxt');
+  if(!d){t.textContent=p.cruza?'Pon una noche que fuera la primera de un bloque de 7 noches de trabajo (pasada o futura, da igual).':'Pon un lunes (pasado o futuro) y dime si es el de semana completa o el lunes suelto.';return}
+  const a=tuAncla(),aviso=!p.cruza&&dow(d)!==1?'<br><span style="color:var(--bad)">Ojo: esa fecha no es lunes.</span>':'';
+  t.innerHTML=`Trabajas del <b>${fLargo(a)}</b> al <b>${fLargo(add(a,p.trab-1))}</b> (${p.trab} ${p.cruza?'noches':'días'}), libras ${p.lib} días y vuelves el <b>${fLargo(add(a,p.trab+p.lib))}</b>.`+aviso;
+}
+$('tuOpts').onclick=e=>{const b=e.target.closest('.opt');if(!b)return;
+  tuTurno=b.dataset.k;const p=PERFILES[tuTurno];
+  [...$('tuOpts').children].forEach(x=>x.classList.toggle('on',x===b));
+  $('tuTipoBox').style.display=p.cruza?'none':'block';
+  $('lTuDate').textContent=p.cruza?'Primera noche de un bloque de trabajo':'Fecha de ese lunes';
+  $('tuBox').style.display='block';tuRender();$('tuBox').scrollIntoView({behavior:'smooth',block:'nearest'})};
+$('tuDate').addEventListener('input',()=>tuTurno&&tuRender());$('tuDate').addEventListener('change',()=>tuTurno&&tuRender());
+$('tuTipo').addEventListener('change',()=>tuTurno&&tuRender());
+$('tuClose').onclick=()=>$('turnoModal').classList.remove('on');
+$('cambiarTurno').onclick=()=>abrirTurno(false);
+$('tuSave').onclick=()=>{
+  const d=$('tuDate').value;if(!tuTurno||!d){toast('Elige el turno y pon la fecha',1);return}
+  const p=PERFILES[tuTurno];
+  if(!p.cruza&&dow(d)!==1){toast('Esa fecha tiene que ser un lunes',1);return}
+  if(!tuPrimera&&!confirm('Se cambia a turno de '+p.lab.toLowerCase()+' y se borran los cambios de cadencia programados. ¿Seguro?'))return;
+  Object.assign(S.cfg,{turno:tuTurno,ini:p.ini,fin:p.fin,trab:p.trab,lib:p.lib,tramos:[{desde:'',ancla:tuAncla()}]});
+  save();$('turnoModal').classList.remove('on');renderAll();toast('Turno de '+p.lab.toLowerCase()+' listo');
+};
 
 /* ---------- Navegación ---------- */
 function show(v){
@@ -1146,7 +1291,7 @@ function show(v){
 }
 document.querySelector('nav').onclick=e=>{const b=e.target.closest('button');if(b)show(b.dataset.v)};
 function renderAll(){
-  calcLD();renderHero();
+  aplicarTextos();renderLegend();calcLD();renderHero();
   if($('vMes').classList.contains('on'))renderMes();
   if($('vAno').classList.contains('on'))renderAno();
   if($('vRes').classList.contains('on'))renderRes();
@@ -1157,7 +1302,9 @@ function renderAll(){
 load();rebuildFest();setMesHoy();yY=vY;rY=vY;rM=vM;
 tick();setInterval(()=>{tick();renderHero()},30000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){tick();renderAll()}});
+if(firstRun)S.cfg.tramos=[];
 renderAll();limpiarHuerfanos();
+if(firstRun)abrirTurno(true);
 if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{})}
 </script>
 </body>

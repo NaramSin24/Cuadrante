@@ -1,6 +1,6 @@
 # Mi cuadrante
 
-Calendario de turnos de noche (7 trabajadas / 7 libres) para el iPhone. Una sola página web, sin servidor: los datos, PDF y fotos se guardan solo en el propio móvil.
+Calendario de turnos para el móvil: mañana (05:45–14:15) y tarde (13:45–22:15), con ciclo de 8 días trabajados y 6 libres, y noche (7×7). Una sola página web, sin servidor: los datos, PDF y fotos se guardan solo en el propio móvil.
 
 ## Instalar en el iPhone
 1. Abre https://naramsin24.github.io/cuadrante/ en **Safari**.
@@ -8,6 +8,11 @@ Calendario de turnos de noche (7 trabajadas / 7 libres) para el iPhone. Una sola
 3. Ábrela siempre desde ese icono. Funciona también sin cobertura después de abrirla una vez.
 
 ## Qué hace
+- Eliges tu turno (mañana, tarde o noche) la primera vez que abres la app; se cambia en Ajustes → Turno. Cada turno trae su horario, su ciclo y sus reglas:
+  - **Prolongación:** noche 2 h por hora (2 h 15 min en domingo o festivo); mañana y tarde 1 h 45 min (2 h en domingo o festivo).
+  - **FCL** (mañana y tarde): cada festivo trabajado, sábados incluidos y domingos no, suma una FCL. No caduca y se canjea como una LD.
+  - **LJN:** solo en el turno de noche.
+  - **Juicio fuera de horario:** suma a la bolsa 6 h (noche) o 5 h 30 min (mañana y tarde).
 - Ciclo 7×7 automático y asistente para el cambio de cadencia anual (Ajustes).
 - Vista mensual por colores y vista anual.
 - LAR y LD con contador anual. Las LD pendientes valen hasta el 15 de enero y las LAR hasta el 15 de febrero del año siguiente; las LAR que quedan por una baja no caducan. Se gasta primero lo que antes caduca.
