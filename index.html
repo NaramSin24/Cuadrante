@@ -172,6 +172,11 @@ nav button.on{color:#93c5fd}
 .sheet{background:var(--card);border:1px solid var(--line);border-radius:18px 18px 0 0;width:100%;max-width:560px;
   max-height:92vh;overflow:auto;padding:16px 16px calc(16px + var(--sab))}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
+.turnoSel{position:relative;display:flex;justify-content:flex-end;margin-bottom:10px}
+#turnoMenu{position:absolute;right:0;top:100%;margin-top:6px;z-index:6;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px;min-width:210px;box-shadow:0 8px 24px #0008}
+#turnoMenu button{display:block;width:100%;text-align:left;background:transparent;border:0;border-radius:8px;padding:9px 10px;color:var(--tx)}
+#turnoMenu button small{display:block;color:var(--mut);font-size:11px}
+#turnoMenu button.on{background:var(--card2);box-shadow:inset 0 0 0 1px var(--ac)}
 .chk{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--tx);font-weight:600;margin-top:12px}
 .chk input{width:22px;height:22px;flex:0 0 auto;margin:0}
 .opt{display:block;width:100%;text-align:left;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--tx)}
@@ -244,6 +249,7 @@ nav button.on{color:#93c5fd}
 <main>
   <!-- MES -->
   <section id="vMes" class="view on">
+    <div class="turnoSel noprint"><button type="button" class="sm" id="turnoBtn"></button><div id="turnoMenu" style="display:none"></div></div>
     <div id="hero"></div>
     <div class="card" style="margin-top:14px">
       <div class="calhead">
@@ -1244,18 +1250,21 @@ function aplicarTextos(){
   $('lFin').textContent=cr?'Salida (día siguiente)':'Salida';
   $('lTrab').textContent=cr?'Noches trabajadas':'Días trabajados';
   $('turnoNom').textContent=p.lab;
+  $('turnoBtn').textContent='Turno: '+p.lab+' ▾';
+  $('turnoMenu').innerHTML=Object.entries(PERFILES).map(([k,x])=>`<button type="button" data-k="${k}"${k===S.cfg.turno?' class="on"':''}>${x.lab}<small>${x.desc}</small></button>`).join('');
   $('cuAyuda').textContent='Pon '+w.el+' '+w.ult+' '+w.u+' que trabajas con la cadencia de ahora y '+w.el+' '+w.prim+' '+w.u+' que trabajas con la nueva. Los días de en medio quedan libres.';
   $('lCuUlt').textContent=cap(w.ult)+' '+w.u+' de trabajo con la cadencia actual';
   $('lCuPrim').textContent=cap(w.prim)+' '+w.u+' de trabajo con la cadencia nueva';
 }
 /* ---------- Elegir turno (primer arranque y Ajustes) ---------- */
 let tuTurno=null,tuPrimera=false;
-function abrirTurno(primera){
+function abrirTurno(primera,pre){
   tuPrimera=!!primera;tuTurno=null;
   $('tuClose').style.display=primera?'none':'';$('tuBox').style.display='none';$('tuDate').value='';
   $('tuAyuda').textContent=primera?'Elige tu turno para preparar el cuadrante. Después podrás cambiarlo en Ajustes.':'Al cambiar de turno se ajustan horario y ciclo, y se borran los cambios de cadencia programados. Tus licencias, juicios y notas se mantienen.';
   $('tuOpts').innerHTML=Object.entries(PERFILES).map(([k,p])=>`<button type="button" class="opt" data-k="${k}"><b>${p.lab}</b><span>${p.desc}</span></button>`).join('');
   $('turnoModal').classList.add('on');
+  if(pre&&PERFILES[pre]){const b=$('tuOpts').querySelector('[data-k="'+pre+'"]');b&&b.click()}
 }
 const tuAncla=()=>{const d=$('tuDate').value;if(!d)return null;return(!PERFILES[tuTurno].cruza&&$('tuTipo').value==='solo')?add(d,-7):d};
 function tuRender(){
@@ -1274,6 +1283,10 @@ $('tuDate').addEventListener('input',()=>tuTurno&&tuRender());$('tuDate').addEve
 $('tuTipo').addEventListener('change',()=>tuTurno&&tuRender());
 $('tuClose').onclick=()=>$('turnoModal').classList.remove('on');
 $('cambiarTurno').onclick=()=>abrirTurno(false);
+$('turnoBtn').onclick=e=>{e.stopPropagation();const m=$('turnoMenu');m.style.display=m.style.display==='none'?'block':'none'};
+$('turnoMenu').onclick=e=>{const b=e.target.closest('button');if(!b)return;e.stopPropagation();$('turnoMenu').style.display='none';
+  if(b.dataset.k===S.cfg.turno)return;abrirTurno(false,b.dataset.k)};
+document.addEventListener('click',()=>{$('turnoMenu').style.display='none'});
 $('tuSave').onclick=()=>{
   const d=$('tuDate').value;if(!tuTurno||!d){toast('Elige el turno y pon la fecha',1);return}
   const p=PERFILES[tuTurno];
@@ -1305,6 +1318,19 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden){tick();re
 if(firstRun)S.cfg.tramos=[];
 renderAll();limpiarHuerfanos();
 if(firstRun)abrirTurno(true);
+/* Versión de la app: si hay una nueva publicada, se avisa y se recarga sin esperar a la caché del móvil */
+const APP_VER='2026-12-17a';
+async function comprobarVersion(){try{
+  const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'reload'});const t=await r.text();
+  const m=t.match(/const APP_VER='([^']+)'/);
+  if(m&&m[1]!==APP_VER&&!document.getElementById('avisoVer')){
+    const d=document.createElement('div');d.id='avisoVer';
+    d.style.cssText='position:fixed;left:12px;right:12px;bottom:calc(86px + env(safe-area-inset-bottom));z-index:9999;background:#2563eb;color:#fff;padding:12px 14px;border-radius:12px;display:flex;gap:10px;align-items:center;box-shadow:0 6px 20px #0006;font-size:14px';
+    d.innerHTML='<span style="flex:1">Hay una versión nueva de la app.</span><button type="button" style="background:#fff;color:#1e3a8a;border:0;border-radius:9px;padding:8px 12px;font-weight:700">Actualizar</button>';
+    d.querySelector('button').onclick=()=>location.reload();document.body.appendChild(d)}
+}catch(e){}}
+setTimeout(comprobarVersion,1500);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)comprobarVersion()});
 if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{})}
 </script>
 </body>
